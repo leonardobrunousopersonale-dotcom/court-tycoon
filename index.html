@@ -12,9 +12,10 @@
     gap: 1px; background-color: #333; border: 5px solid #ce1141; position: relative; 
   }
   .cell { background-color: #f9f9f9; color: black; display: flex; flex-direction: column; justify-content: space-between; font-size: 7px; font-weight: bold; text-align: center; border: 1px solid #ccc; position: relative; cursor: pointer; }
-  .header { width: 100%; height: 15px; border-bottom: 1px solid black; }
+  .header { width: 100%; height: 15px; border-bottom: 1px solid black; display: flex; align-items: center; justify-content: center; font-size: 8px; line-height: 1; }
   .price { font-size: 8px; color: #27ae60; margin-bottom: 2px; }
   .mort-badge { position: absolute; bottom: 1px; right: 2px; background: #7f8c8d; color: #fff; font-size: 6px; padding: 0 2px; border-radius: 2px; }
+  .bldg-badge { position: absolute; bottom: 1px; left: 2px; background: #1d428a; color: #fff; font-size: 6px; padding: 0 2px; border-radius: 2px; }
 
   .token { width: 28px; height: 28px; position: absolute; z-index: 100; transition: all 0.25s ease; font-size: 20px; display: flex; align-items: center; justify-content: center; pointer-events: none; text-shadow: 1px 1px 2px black; }
   
@@ -71,7 +72,7 @@
   .deck-count { font-size: 11px; color: #333; font-weight: 700; }
 
   .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 290; }
-  .popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 12px; border: 4px solid #ce1141; text-align: center; width: 440px; max-height: 86vh; overflow-y: auto; box-shadow: 0 0 100px black; }
+  .popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 12px; border: 4px solid #ce1141; text-align: center; width: 460px; max-height: 86vh; overflow-y: auto; box-shadow: 0 0 100px black; }
   button { padding: 6px 10px; cursor: pointer; background: #ce1141; color: white; border: none; border-radius: 5px; font-weight: bold; margin: 2px; font-size: 12px; }
   button:disabled { background: #555; cursor: not-allowed; }
   select, input { padding: 6px; margin: 5px; width: 82%; border-radius: 5px; border: 1px solid #aaa; }
@@ -89,9 +90,11 @@
   #auc-tiebreak-box { display: none; background: #fff3cd; border: 2px solid #f39c12; border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 12px; }
   .tie-btn { background: #1d428a; font-size: 11px; }
 
-  .mort-row { display: flex; justify-content: space-between; align-items: center; background: #f4f4f4; border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin: 6px 0; font-size: 12px; text-align: left; }
+  .mort-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #f4f4f4; border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin: 6px 0; font-size: 12px; text-align: left; }
   .mort-btn { background: #7f8c8d; }
   .redeem-btn { background: #27ae60; }
+  .build-btn { background: #1d428a; }
+  .sell-bldg-btn { background: #e67e22; }
 
   .deck-card { perspective: 900px; width: 260px; height: 175px; margin: 12px auto; }
   .deck-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(.2,.8,.2,1); }
@@ -109,21 +112,25 @@
     <div class="stats">
         <div id="stat-0" class="p-card" style="color:#ff8c00">☄️ Comets: <span id="m0">1500</span>€ <span id="jc0"></span><br>
             <button id="trade-btn-0" onclick="openTrade(0)">OFFERTA</button>
+            <button id="build-btn-0" onclick="openBuild(0)" style="background:#1d428a">COSTRUISCI</button>
             <button id="mort-btn-0" onclick="openMortgage(0)" style="background:#555">IPOTECA</button>
             <button id="jailcard-btn-0" onclick="useFreeJailCard(0)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-1" class="p-card" style="color:#fdb927">🦅 Falcons: <span id="m1">1500</span>€ <span id="jc1"></span><br>
             <button id="trade-btn-1" onclick="openTrade(1)">OFFERTA</button>
+            <button id="build-btn-1" onclick="openBuild(1)" style="background:#1d428a">COSTRUISCI</button>
             <button id="mort-btn-1" onclick="openMortgage(1)" style="background:#555">IPOTECA</button>
             <button id="jailcard-btn-1" onclick="useFreeJailCard(1)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-2" class="p-card" style="color:#2ecc71">🐍 Vipers: <span id="m2">1500</span>€ <span id="jc2"></span><br>
             <button id="trade-btn-2" onclick="openTrade(2)">OFFERTA</button>
+            <button id="build-btn-2" onclick="openBuild(2)" style="background:#1d428a">COSTRUISCI</button>
             <button id="mort-btn-2" onclick="openMortgage(2)" style="background:#555">IPOTECA</button>
             <button id="jailcard-btn-2" onclick="useFreeJailCard(2)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-3" class="p-card" style="color:#3498db">🛡️ Titans: <span id="m3">1500</span>€ <span id="jc3"></span><br>
             <button id="trade-btn-3" onclick="openTrade(3)">OFFERTA</button>
+            <button id="build-btn-3" onclick="openBuild(3)" style="background:#1d428a">COSTRUISCI</button>
             <button id="mort-btn-3" onclick="openMortgage(3)" style="background:#555">IPOTECA</button>
             <button id="jailcard-btn-3" onclick="useFreeJailCard(3)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
@@ -219,6 +226,13 @@
     <button onclick="closePopupById('trade-popup')" style="background:#333">CHIUDI</button>
 </div>
 
+<div id="build-popup" class="popup" style="border-color: #1d428a;">
+    <h3 id="build-title">🏠 CASE & ALBERGHI</h3>
+    <p id="build-subtitle" style="font-size:12px; color:#444; white-space:pre-line;"></p>
+    <div id="build-list"></div>
+    <button onclick="closePopupById('build-popup')" style="background:#333; width:100%; margin-top:10px;">CHIUDI</button>
+</div>
+
 <div id="mortgage-popup" class="popup" style="border-color: #7f8c8d;">
     <h3 id="mort-title">🏦 IPOTECHE & RISCATTI</h3>
     <p id="mort-subtitle" style="font-size:12px; color:#444; white-space:pre-line;"></p>
@@ -242,14 +256,14 @@
 
 <script>
 const MIN_CASH_RESERVE = 1;
-const STORAGE_KEY = 'court_tycoon_save_v6';
+const STORAGE_KEY = 'court_tycoon_save_v7';
 const JAIL_CARD_PRICE = 50;
 
 const boardData = [
-    {n:"VIA!", t:"special"}, {n:"Vicolo Corto", p:60, c:"#955436", r:10}, {n:"PROB.", t:"prob"}, {n:"Vicolo Stretto", p:60, c:"#955436", r:10}, {n:"TASSA", t:"tax", p:200}, {n:"STAZ. SUD", p:200, t:"staz", r:50}, {n:"Bastioni", p:100, c:"#aae0fa", r:20}, {n:"IMPREV.", t:"impr"}, {n:"V. Monti", p:100, c:"#aae0fa", r:20}, {n:"V. Vesuvio", p:120, c:"#aae0fa", r:25},
-    {n:"PRIGIONE", t:"special"}, {n:"V. Accad.", p:140, c:"#d93a96", r:30}, {n:"SOC. ELE.", p:150, t:"soc", r:40}, {n:"C. Ateneo", p:140, c:"#d93a96", r:30}, {n:"P. Univ.", p:160, c:"#d93a96", r:35}, {n:"STAZ. OVEST", p:200, t:"staz", r:50}, {n:"V. Verdi", p:180, c:"#f7941d", r:45}, {n:"PROB.", t:"prob"}, {n:"C. R.Aura", p:180, c:"#f7941d", r:45}, {n:"P.zza Dante", p:200, c:"#f7941d", r:50},
-    {n:"PARKING", t:"special"}, {n:"V. Polo", p:220, c:"#ed1c24", r:60}, {n:"IMPREV.", t:"impr"}, {n:"C. Magel.", p:220, c:"#ed1c24", r:60}, {n:"L. Colom.", p:240, c:"#ed1c24", r:65}, {n:"STAZ. NORD", p:200, t:"staz", r:50}, {n:"V.le Cost.", p:260, c:"#fef200", r:75}, {n:"V.le Trai.", p:260, c:"#fef200", r:75}, {n:"SOC. ACQUA", p:150, t:"soc", r:40}, {n:"P.zza G.C.", p:280, c:"#fef200", r:80},
-    {n:"VAI IN PRIG.", t:"special"}, {n:"V. Roma", p:300, c:"#1fb25a", r:90}, {n:"C.so Mila.", p:300, c:"#1fb25a", r:90}, {n:"PROB.", t:"prob"}, {n:"V.le B.Aires", p:320, c:"#1fb25a", r:100}, {n:"STAZ. EST", p:200, t:"staz", r:50}, {n:"IMPREV.", t:"impr"}, {n:"P.zza Vitt.", p:350, c:"#0072bb", r:150}, {n:"TASSA", t:"tax", p:100}, {n:"P.co Vitt.", p:400, c:"#0072bb", r:200}
+    {n:"VIA!", t:"special"}, {n:"Vicolo Corto", p:60, c:"#955436", r:10, h:50}, {n:"PROB.", t:"prob"}, {n:"Vicolo Stretto", p:60, c:"#955436", r:10, h:50}, {n:"TASSA", t:"tax", p:200}, {n:"STAZ. SUD", p:200, t:"staz", r:50}, {n:"Bastioni", p:100, c:"#aae0fa", r:20, h:50}, {n:"IMPREV.", t:"impr"}, {n:"V. Monti", p:100, c:"#aae0fa", r:20, h:50}, {n:"V. Vesuvio", p:120, c:"#aae0fa", r:25, h:50},
+    {n:"PRIGIONE", t:"special"}, {n:"V. Accad.", p:140, c:"#d93a96", r:30, h:100}, {n:"SOC. ELE.", p:150, t:"soc", r:40}, {n:"C. Ateneo", p:140, c:"#d93a96", r:30, h:100}, {n:"P. Univ.", p:160, c:"#d93a96", r:35, h:100}, {n:"STAZ. OVEST", p:200, t:"staz", r:50}, {n:"V. Verdi", p:180, c:"#f7941d", r:45, h:100}, {n:"PROB.", t:"prob"}, {n:"C. R.Aura", p:180, c:"#f7941d", r:45, h:100}, {n:"P.zza Dante", p:200, c:"#f7941d", r:50, h:100},
+    {n:"PARKING", t:"special"}, {n:"V. Polo", p:220, c:"#ed1c24", r:60, h:150}, {n:"IMPREV.", t:"impr"}, {n:"C. Magel.", p:220, c:"#ed1c24", r:60, h:150}, {n:"L. Colom.", p:240, c:"#ed1c24", r:65, h:150}, {n:"STAZ. NORD", p:200, t:"staz", r:50}, {n:"V.le Cost.", p:260, c:"#fef200", r:75, h:150}, {n:"V.le Trai.", p:260, c:"#fef200", r:75, h:150}, {n:"SOC. ACQUA", p:150, t:"soc", r:40}, {n:"P.zza G.C.", p:280, c:"#fef200", r:80, h:150},
+    {n:"VAI IN PRIG.", t:"special"}, {n:"V. Roma", p:300, c:"#1fb25a", r:90, h:200}, {n:"C.so Mila.", p:300, c:"#1fb25a", r:90, h:200}, {n:"PROB.", t:"prob"}, {n:"V.le B.Aires", p:320, c:"#1fb25a", r:100, h:200}, {n:"STAZ. EST", p:200, t:"staz", r:50}, {n:"IMPREV.", t:"impr"}, {n:"P.zza Vitt.", p:350, c:"#0072bb", r:150, h:200}, {n:"TASSA", t:"tax", p:100}, {n:"P.co Vitt.", p:400, c:"#0072bb", r:200, h:200}
 ];
 
 const gridMap = [
@@ -287,7 +301,7 @@ function createInitialPlayers() {
 
 let players = createInitialPlayers();
 let decks = createDecks();
-let turn = 0, owned = {}, mortgaged = {}, tradeTarget = -1, aucCellIdx = -1, aucMinBid = 10;
+let turn = 0, owned = {}, mortgaged = {}, buildings = {}, tradeTarget = -1, aucCellIdx = -1, aucMinBid = 10;
 let pendingDebt = null, pendingCard = null, jailRollMoveAfterFee = null;
 
 function showBackdrop() { document.getElementById('backdrop').style.display = 'block'; }
@@ -327,7 +341,7 @@ function inspectDeck(deckType) {
 function saveGameState() {
     try {
         const payload = {
-            players, decks, turn, owned, mortgaged,
+            players, decks, turn, owned, mortgaged, buildings,
             diceRes: document.getElementById('dice-res').innerText,
             savedAt: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
         };
@@ -348,6 +362,7 @@ function loadGameState() {
         turn = typeof data.turn === 'number' ? data.turn : 0;
         owned = data.owned || {};
         mortgaged = data.mortgaged || {};
+        buildings = data.buildings || {};
         if (data.diceRes) document.getElementById('dice-res').innerText = data.diceRes;
         return true;
     } catch (e) { return false; }
@@ -364,7 +379,7 @@ function resetGame() {
     localStorage.removeItem(STORAGE_KEY);
     players = createInitialPlayers();
     decks = createDecks();
-    turn = 0; owned = {}; mortgaged = {}; pendingDebt = null; pendingCard = null; jailRollMoveAfterFee = null;
+    turn = 0; owned = {}; mortgaged = {}; buildings = {}; pendingDebt = null; pendingCard = null; jailRollMoveAfterFee = null;
     closeAllPopups();
     document.getElementById('dice-res').innerText = "Partita resettata! Benvenuti al Trade Deadline.";
     for (let cid = 0; cid < boardData.length; cid++) renderCellStyle(cid);
@@ -379,23 +394,58 @@ function maxSpendable(playerIdx) {
 function canVoluntarilyPay(playerIdx, amount) { return amount > 0 && amount <= maxSpendable(playerIdx); }
 function mortgageValue(cid) { return Math.max(10, Math.floor((boardData[cid].p || 0) * 0.5)); }
 function redeemValue(cid) { return Math.ceil(mortgageValue(cid) * 1.1); }
+function getBuildingLevel(cid) { return buildings[cid] || 0; } // 0=vuoto, 1..4=case, 5=albergo
+
+function hasColorSet(playerIdx, cid) {
+    const color = boardData[cid].c;
+    if (!color) return false;
+    const groupIndices = boardData.map((d, i) => d.c === color ? i : -1).filter(i => i !== -1);
+    return groupIndices.every(i => owned[i] === playerIdx && !mortgaged[i]);
+}
+
+function computeRent(cid) {
+    const base = boardData[cid].r || 0;
+    const lvl = getBuildingLevel(cid);
+    if (lvl === 0) return base;
+    if (lvl === 5) return base * 8;
+    return Math.round(base * (1 + lvl * 1.25));
+}
 
 function renderCellStyle(cid) {
     const cell = document.getElementById('cell-' + cid);
     if (!cell) return;
     const owner = owned[cid];
     const isMort = !!mortgaged[cid];
-    let badge = cell.querySelector('.mort-badge');
+    const lvl = getBuildingLevel(cid);
+
+    const header = cell.querySelector('.header');
+    if (header) {
+        if (lvl === 5) header.innerText = "🏨";
+        else if (lvl > 0) header.innerText = "🏠".repeat(lvl);
+        else header.innerText = "";
+    }
+
+    let mortBadge = cell.querySelector('.mort-badge');
     if (owner !== undefined) {
         cell.style.boxShadow = isMort
             ? "inset 0 0 0 3px #7f8c8d, inset 0 0 10px rgba(0,0,0,0.25)"
             : "inset 0 0 15px " + players[owner].c;
-        if (isMort && !badge) {
-            badge = document.createElement('div'); badge.className = 'mort-badge'; badge.innerText = 'IPOT'; cell.appendChild(badge);
-        } else if (!isMort && badge) badge.remove();
+        if (isMort && !mortBadge) {
+            mortBadge = document.createElement('div'); mortBadge.className = 'mort-badge'; mortBadge.innerText = 'IPOT'; cell.appendChild(mortBadge);
+        } else if (!isMort && mortBadge) mortBadge.remove();
     } else {
         cell.style.boxShadow = "none";
-        if (badge) badge.remove();
+        if (mortBadge) mortBadge.remove();
+    }
+
+    let bldgBadge = cell.querySelector('.bldg-badge');
+    if (lvl > 0) {
+        if (!bldgBadge) {
+            bldgBadge = document.createElement('div'); bldgBadge.className = 'bldg-badge'; cell.appendChild(bldgBadge);
+        }
+        bldgBadge.innerText = lvl === 5 ? 'HOTEL' : (lvl + 'H');
+    } else if (bldgBadge) {
+        bldgBadge.remove();
     }
 }
 
@@ -409,6 +459,7 @@ function syncPlayerCardsUI() {
         document.getElementById('jc' + i).innerHTML = p.jailCard ? '<span class="card-badge">🎟️</span>' : '';
         document.getElementById('p' + i).style.display = p.bankrupt ? 'none' : 'flex';
         document.getElementById('trade-btn-' + i).disabled = !!p.bankrupt;
+        document.getElementById('build-btn-' + i).disabled = !!p.bankrupt;
         document.getElementById('mort-btn-' + i).disabled = !!p.bankrupt;
         document.getElementById('jailcard-btn-' + i).disabled = !!p.bankrupt || !p.jailCard || !p.inJail || i !== turn;
     });
@@ -419,6 +470,74 @@ function syncPlayerCardsUI() {
     } else {
         document.getElementById('roll-btn').disabled = !!pendingDebt;
     }
+}
+
+function openBuild(playerIdx) {
+    const p = players[playerIdx];
+    if (p.bankrupt) return;
+    const list = document.getElementById('build-list');
+    list.innerHTML = "";
+
+    const props = Object.keys(owned)
+        .map(Number)
+        .filter(cid => owned[cid] === playerIdx && boardData[cid].h);
+
+    document.getElementById('build-title').innerText = "🏠 CASE & ALBERGHI — " + p.n;
+    document.getElementById('build-subtitle').innerText =
+        "Saldo: " + p.m + "€ (Max spendibile: " + maxSpendable(playerIdx) + "€)\nServe il set colore completo senza ipoteche per costruire.";
+
+    if (props.length === 0) {
+        list.innerHTML = "<p style='font-size:12px; color:#666;'>Non hai proprietà edificabili.</p>";
+    } else {
+        props.forEach(cid => {
+            const cell = boardData[cid];
+            const lvl = getBuildingLevel(cid);
+            const hasSet = hasColorSet(playerIdx, cid);
+            const canBuyMore = hasSet && lvl < 5 && canVoluntarilyPay(playerIdx, cell.h);
+            const canSell = lvl > 0;
+            const labelLvl = lvl === 5 ? "🏨 Albergo" : (lvl > 0 ? "🏠 " + lvl + " Casa/e" : "Vuota");
+            const nextLabel = lvl === 4 ? "ALBERGO" : "+1 CASA";
+            const refund = Math.floor(cell.h * 0.5);
+
+            const row = document.createElement('div');
+            row.className = 'mort-row';
+            row.innerHTML = `
+                <span>
+                    <span style="display:inline-block;width:10px;height:10px;background:${cell.c};border:1px solid #000;margin-right:4px;"></span>
+                    <b>${cell.n}</b> (${labelLvl})<br>
+                    <small>Costo: ${cell.h}€ | Affitto attuale: ${computeRent(cid)}€ | Vendita: +${refund}€</small>
+                </span>
+                <div>
+                    <button class="build-btn" ${canBuyMore ? '' : 'disabled'} onclick="buyBuilding(${playerIdx}, ${cid})">${nextLabel}</button>
+                    <button class="sell-bldg-btn" ${canSell ? '' : 'disabled'} onclick="sellBuilding(${playerIdx}, ${cid})">VENDI</button>
+                </div>
+            `;
+            list.appendChild(row);
+        });
+    }
+    openPopupById('build-popup');
+}
+
+function buyBuilding(playerIdx, cid) {
+    const p = players[playerIdx];
+    const cell = boardData[cid];
+    const lvl = getBuildingLevel(cid);
+    if (owned[cid] !== playerIdx || !cell.h || !hasColorSet(playerIdx, cid) || lvl >= 5) return;
+    if (!canVoluntarilyPay(playerIdx, cell.h)) return;
+    p.m -= cell.h;
+    buildings[cid] = lvl + 1;
+    renderCellStyle(cid); updateMoneyUI(); saveGameState(); openBuild(playerIdx);
+}
+
+function sellBuilding(playerIdx, cid) {
+    const p = players[playerIdx];
+    const cell = boardData[cid];
+    const lvl = getBuildingLevel(cid);
+    if (owned[cid] !== playerIdx || lvl <= 0) return;
+    p.m += Math.floor(cell.h * 0.5);
+    buildings[cid] = lvl - 1;
+    if (buildings[cid] === 0) delete buildings[cid];
+    renderCellStyle(cid); updateMoneyUI(); saveGameState(); openBuild(playerIdx);
 }
 
 function returnJailCardToBottom(card) {
@@ -640,6 +759,7 @@ function declareBankruptcy(playerIdx, creditorIdx = null) {
 
     for (let cid in owned) {
         if (owned[cid] === playerIdx) {
+            delete buildings[cid];
             if (creditorIdx !== null && !players[creditorIdx].bankrupt) {
                 owned[cid] = creditorIdx; renderCellStyle(cid);
             } else {
@@ -678,10 +798,14 @@ function openMortgage(playerIdx) {
         list.innerHTML = "<p style='font-size:12px; color:#666;'>Nessuna proprietà posseduta.</p>";
     } else {
         props.forEach(cid => {
-            const cell = boardData[cid]; const isMort = !!mortgaged[cid];
+            const cell = boardData[cid]; const isMort = !!mortgaged[cid]; const lvl = getBuildingLevel(cid);
             const row = document.createElement('div'); row.className = 'mort-row';
             const canAct = (playerIdx === turn) || isDebtMode;
-            if (!isMort) {
+            if (lvl > 0) {
+                const refund = Math.floor((cell.h || 50) * 0.5);
+                row.innerHTML = `<span><b>${cell.n}</b> <small style="color:#1d428a">(${lvl === 5 ? 'HOTEL' : lvl + 'H'})</small><br><small>Vendi edificio per ipotecare: +${refund}€</small></span>
+                    <button class="sell-bldg-btn" ${canAct ? '' : 'disabled'} onclick="sellBuildingForMort(${playerIdx}, ${cid})">VENDI EDIFICIO</button>`;
+            } else if (!isMort) {
                 row.innerHTML = `<span><b>${cell.n}</b><br><small>Ipoteca: +${mortgageValue(cid)}€</small></span>
                     <button class="mort-btn" ${canAct ? '' : 'disabled'} onclick="mortgageProperty(${playerIdx}, ${cid})">IPOTECA</button>`;
             } else {
@@ -719,8 +843,18 @@ function openMortgage(playerIdx) {
     openPopupById('mortgage-popup');
 }
 
+function sellBuildingForMort(playerIdx, cid) {
+    const lvl = getBuildingLevel(cid);
+    if (owned[cid] !== playerIdx || lvl <= 0) return;
+    const refund = Math.floor((boardData[cid].h || 50) * 0.5);
+    players[playerIdx].m += refund;
+    buildings[cid] = lvl - 1;
+    if (buildings[cid] === 0) delete buildings[cid];
+    renderCellStyle(cid); updateMoneyUI(); saveGameState(); openMortgage(playerIdx);
+}
+
 function mortgageProperty(playerIdx, cid) {
-    if (owned[cid] !== playerIdx || mortgaged[cid]) return;
+    if (owned[cid] !== playerIdx || mortgaged[cid] || getBuildingLevel(cid) > 0) return;
     players[playerIdx].m += mortgageValue(cid); mortgaged[cid] = true;
     renderCellStyle(cid); updateMoneyUI(); saveGameState(); openMortgage(playerIdx);
 }
@@ -799,7 +933,8 @@ function checkLanding() {
     if (cell.t === 'tax') { chargeAmountWithDebt(turn, cell.p, null, "Tassa " + cell.n, nextTurn); return; }
     if (owned[cid] !== undefined && owned[cid] !== turn) {
         if (mortgaged[cid]) { showPopupMessage("IPOTECATA", cell.n + " è ipotecata: nessun affitto dovuto.", [{ label: "OK", onClick: nextTurn }]); return; }
-        chargeAmountWithDebt(turn, cell.r, owned[cid], "Affitto " + cell.n, nextTurn); return;
+        const rent = computeRent(cid);
+        chargeAmountWithDebt(turn, rent, owned[cid], "Affitto " + cell.n, nextTurn); return;
     }
     if (cell.p && owned[cid] === undefined) {
         const maxBuy = maxSpendable(turn);
@@ -816,12 +951,12 @@ function openTrade(targetIdx) {
     let select = document.getElementById('trade-prop-select'); select.innerHTML = "";
     let hasProp = false;
     for (let cid in owned) {
-        if (owned[cid] === targetIdx && !mortgaged[cid]) {
+        if (owned[cid] === targetIdx && !mortgaged[cid] && getBuildingLevel(cid) === 0) {
             let opt = document.createElement('option'); opt.value = cid; opt.innerText = boardData[cid].n;
             select.appendChild(opt); hasProp = true;
         }
     }
-    if (!hasProp) { showPopupMessage("TRADE", players[targetIdx].n + " non ha proprietà scambiabili."); return; }
+    if (!hasProp) { showPopupMessage("TRADE", players[targetIdx].n + " non ha proprietà libere da edifici scambiabili."); return; }
     const maxOffer = maxSpendable(turn);
     const amountInput = document.getElementById('trade-amount');
     amountInput.max = maxOffer; amountInput.value = Math.min(100, Math.max(1, maxOffer));
