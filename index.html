@@ -52,7 +52,6 @@
     font-weight: 900; font-size: 22px; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
   }
 
-  /* Mazzi impilati sul tabellone */
   .decks-row { display: flex; gap: 38px; align-items: center; justify-content: center; width: 100%; }
   .deck-stack-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
   .deck-stack { position: relative; width: 132px; height: 84px; }
@@ -243,7 +242,7 @@
 
 <script>
 const MIN_CASH_RESERVE = 1;
-const STORAGE_KEY = 'court_tycoon_save_v4';
+const STORAGE_KEY = 'court_tycoon_save_v6';
 const JAIL_CARD_PRICE = 50;
 
 const boardData = [
@@ -564,7 +563,7 @@ function chargeAmountWithDebt(playerIdx, amount, creditorIdx, reason, onResolved
     }
     p.m -= amount;
     pendingDebt = { playerIdx, amount, creditorIdx, reason, onResolved };
-    updateMoneyUI(); saveGameState();
+    updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
     openMortgage(playerIdx);
 }
 
@@ -583,6 +582,10 @@ function offerJailCardToPlayers(debtorIdx, creditorIdx) {
             debtor.m += JAIL_CARD_PRICE;
             returnJailCardToBottom(card);
             updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
+            if (debtor.m <= 0) {
+                declareBankruptcy(debtorIdx, creditorIdx);
+                return;
+            }
             showPopupMessage("VENDUTA ALLA BANCA", "Tutti hanno rifiutato: la carta Esci Gratis è stata venduta alla banca per " + JAIL_CARD_PRICE + "€ ed è tornata in fondo al mazzo.", [
                 { label: "VERIFICA DEBITO", onClick: () => openMortgage(debtorIdx) }
             ]);
@@ -597,6 +600,10 @@ function offerJailCardToPlayers(debtorIdx, creditorIdx) {
                 cand.pl.jailCard = debtor.jailCard;
                 debtor.jailCard = null;
                 updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
+                if (debtor.m <= 0) {
+                    declareBankruptcy(debtorIdx, creditorIdx);
+                    return;
+                }
                 openMortgage(debtorIdx);
             }},
             { label: "NO", color: "#333", onClick: () => askCandidate(pos + 1) }
@@ -611,24 +618,18 @@ function resolvePendingDebt() {
     const d = pendingDebt;
     const p = players[d.playerIdx];
 
-    if (p.m >= 0) {
-        if (d.creditorIdx !== null && !players[d.creditorIdx].bankrupt) players[d.creditorIdx].m += d.amount;
-        pendingDebt = null;
-        closePopupById('mortgage-popup');
-        updateMoneyUI(); saveGameState();
-        showPopupMessage("DEBITO SALDATO", p.icon + " " + p.n + " ha saldato " + d.reason + " (" + d.amount + "€).", [
-            { label: "CONTINUA", onClick: () => { if (d.onResolved) d.onResolved(); } }
-        ]);
+    if (p.m <= 0) {
+        declareBankruptcy(d.playerIdx, d.creditorIdx);
         return;
     }
 
-    const canMortgageMore = Object.keys(owned).some(cid => owned[cid] === d.playerIdx && !mortgaged[cid]);
-    if (!canMortgageMore && p.jailCard) {
-        closePopupById('mortgage-popup');
-        offerJailCardToPlayers(d.playerIdx, d.creditorIdx);
-    } else if (!canMortgageMore) {
-        declareBankruptcy(d.playerIdx, d.creditorIdx);
-    }
+    if (d.creditorIdx !== null && !players[d.creditorIdx].bankrupt) players[d.creditorIdx].m += d.amount;
+    pendingDebt = null;
+    closePopupById('mortgage-popup');
+    updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
+    showPopupMessage("DEBITO SALDATO", p.icon + " " + p.n + " ha saldato " + d.reason + " (" + d.amount + "€).", [
+        { label: "CONTINUA", onClick: () => { if (d.onResolved) d.onResolved(); } }
+    ]);
 }
 
 function declareBankruptcy(playerIdx, creditorIdx = null) {
@@ -652,7 +653,7 @@ function declareBankruptcy(playerIdx, creditorIdx = null) {
     if (alive.length === 1) {
         showPopupMessage("🏆 CAMPIONE!", p.icon + " " + p.n + " è eliminato per bancarotta!\nVince " + alive[0].icon + " " + alive[0].n + "!");
     } else {
-        showPopupMessage("💀 BANCAROTTA", p.icon + " " + p.n + " non ha più proprietà da ipotecare ed è eliminato dal gioco!", [
+        showPopupMessage("💀 BANCAROTTA", p.icon + " " + p.n + " è in bancarotta (saldo 0€ o non coperto) ed è eliminato dal gioco!", [
             { label: "PROSSIMO TURNO", onClick: nextTurn }
         ]);
     }
@@ -671,7 +672,7 @@ function openMortgage(playerIdx) {
     document.getElementById('mort-title').innerText = isDebtMode ? "⚠️ DEBITO DA SALDARE" : "🏦 IPOTECHE & RISCATTI";
     document.getElementById('mort-subtitle').innerText =
         p.icon + " " + p.n + " | Saldo attuale: " + p.m + "€" +
-        (isDebtMode ? "\nMotivo: " + pendingDebt.reason + " (" + pendingDebt.amount + "€)." : "");
+        (isDebtMode ? "\nMotivo: " + pendingDebt.reason + " (" + pendingDebt.amount + "€).\nServe saldo > 0€ per salvarti!" : "");
 
     if (props.length === 0) {
         list.innerHTML = "<p style='font-size:12px; color:#666;'>Nessuna proprietà posseduta.</p>";
@@ -695,7 +696,7 @@ function openMortgage(playerIdx) {
 
     if (isDebtMode) {
         const canMortgageMore = props.some(cid => !mortgaged[cid]);
-        if (p.m >= 0) {
+        if (p.m > 0) {
             const payBtn = document.createElement('button');
             payBtn.style.background = "#27ae60"; payBtn.style.width = "100%"; payBtn.innerText = "SALDA DEBITO SUBITO";
             payBtn.onclick = resolvePendingDebt; footer.appendChild(payBtn);
