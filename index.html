@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Court Tycoon - Trade & Jail Edition</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #121212; color: white; display: flex; flex-direction: column; align-items: center; margin: 0; padding-bottom: 20px; }
+  #game-title { color: #ce1141; text-shadow: 2px 2px #000; margin: 10px; }
+
+  .board { 
+    display: grid; grid-template-columns: repeat(11, 65px); grid-template-rows: repeat(11, 65px); 
+    gap: 1px; background-color: #333; border: 5px solid #ce1141; position: relative; 
+  }
+  
+  .cell { background-color: #f9f9f9; color: black; display: flex; flex-direction: column; justify-content: space-between; font-size: 7px; font-weight: bold; text-align: center; border: 1px solid #ccc; position: relative; cursor: pointer; }
+  .header { width: 100%; height: 15px; border-bottom: 1px solid black; }
+  .price { font-size: 8px; color: #27ae60; margin-bottom: 2px; }
+
+  .impr-icon { background: #f39c12; color: white; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .prob-icon { background: #3498db; color: white; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  
+  .token { width: 28px; height: 28px; position: absolute; z-index: 100; transition: all 0.4s ease; font-size: 20px; display: flex; align-items: center; justify-content: center; pointer-events: none; text-shadow: 1px 1px 2px black; }
+  
+  .ui { background: #222; padding: 15px; border-radius: 10px; width: 800px; text-align: center; border: 2px solid #ce1141; margin: 15px; }
+  .stats { display: flex; justify-content: space-around; margin-bottom: 10px; flex-wrap: wrap; }
+  .p-card { padding: 8px; border-radius: 5px; border: 2px solid transparent; transition: 0.3s; margin: 5px; min-width: 150px; }
+  .active-turn { border-color: #f1c40f; background: #444; box-shadow: 0 0 10px #f1c40f; }
+  .jail-status { opacity: 0.6; border: 2px dotted #ff0000 !important; }
+
+  .center-logo { grid-column: 2 / 11; grid-row: 2 / 11; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .league-badge {
+    width: 110px; height: 160px; border-radius: 18px; border: 4px solid #1d428a;
+    background: linear-gradient(180deg, #ce1141 0%, #ce1141 50%, #1d428a 50%, #1d428a 100%);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font-weight: 900; font-size: 26px; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  }
+
+  .popup { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 10px; border: 4px solid #ce1141; text-align: center; width: 350px; box-shadow: 0 0 100px black; }
+  button { padding: 8px 12px; cursor: pointer; background: #ce1141; color: white; border: none; border-radius: 4px; font-weight: bold; margin: 3px; }
+  button:disabled { background: #555; cursor: not-allowed; }
+  select, input { padding: 5px; margin: 5px; width: 80%; }
+</style>
+</head>
+<body>
+
+<h1 id="game-title">🏀 COURT TYCOON - TRADE & JAIL</h1>
+
+<div class="ui">
+    <div class="stats">
+        <div id="stat-0" class="p-card" style="color:#ff8c00">☄️ Comets: <span id="m0">1500</span>€<br><button onclick="openTrade(0)">OFFERTA</button></div>
+        <div id="stat-1" class="p-card" style="color:#fdb927">🦅 Falcons: <span id="m1">1500</span>€<br><button onclick="openTrade(1)">OFFERTA</button></div>
+        <div id="stat-2" class="p-card" style="color:#2ecc71">🐍 Vipers: <span id="m2">1500</span>€<br><button onclick="openTrade(2)">OFFERTA</button></div>
+        <div id="stat-3" class="p-card" style="color:#3498db">🛡️ Titans: <span id="m3">1500</span>€<br><button onclick="openTrade(3)">OFFERTA</button></div>
+    </div>
+    <div id="dice-res" style="font-size: 18px; margin-bottom: 5px;">Benvenuti al Trade Deadline!</div>
+    <button id="roll-btn" onclick="startTurn()">TIRA I DADI 🎲</button>
+</div>
+
+<div class="board" id="main-board">
+  <div id="p0" class="token">☄️</div><div id="p1" class="token">🦅</div><div id="p2" class="token">🐍</div><div id="p3" class="token">🛡️</div>
+  <div class="center-logo">
+      <div class="league-badge">HBL</div>
+      <h3 style="color:#1d428a;">HOOP BOARD LEAGUE</h3>
+  </div>
+</div>
+
+<!-- Popups -->
+<div id="buy-popup" class="popup">
+    <p id="buy-text"></p>
+    <button onclick="confirmBuy()">COMPRA</button>
+    <button onclick="startAuctionFromRefusal()" style="background:#f39c12">ASTA</button>
+</div>
+
+<div id="trade-popup" class="popup" style="border-color: #3498db;">
+    <h3>🤝 TRATTATIVA COMMERCIALE</h3>
+    <p id="trade-info"></p>
+    <label>Proprietà dell'avversario:</label>
+    <select id="trade-prop-select"></select>
+    <label>Tua offerta (€):</label>
+    <input type="number" id="trade-amount" value="100">
+    <br>
+    <button onclick="sendTradeOffer()" style="background:#27ae60">INVIA PROPOSTA</button>
+    <button onclick="closePopups()" style="background:#333">CHIUDI</button>
+</div>
+
+<div id="auction-popup" class="popup" style="border-color: #f39c12;">
+    <h2 style="color:#e67e22; margin:0;">🔨 ASTA</h2>
+    <p id="auc-item-name"></p>
+    <p id="auc-current-price">Prezzo: 10€</p>
+    <div id="auc-bid-container"></div>
+    <hr>
+    <button onclick="finishAuction()" style="background:#333; width:100%;">AGGIUDICATO</button>
+</div>
+
+<div id="card-popup" class="popup">
+    <h3 id="card-header">EVENTO</h3>
+    <p id="card-body"></p>
+    <button onclick="closePopups()">OK</button>
+</div>
+
+<script>
+const boardData = [
+    {n:"VIA!", t:"special"}, {n:"Vicolo Corto", p:60, c:"#955436", r:10}, {n:"PROB.", t:"prob"}, {n:"Vicolo Stretto", p:60, c:"#955436", r:10}, {n:"TASSA", t:"tax", p:200}, {n:"STAZ. SUD", p:200, t:"staz", r:50}, {n:"Bastioni", p:100, c:"#aae0fa", r:20}, {n:"IMPREV.", t:"impr"}, {n:"V. Monti", p:100, c:"#aae0fa", r:20}, {n:"V. Vesuvio", p:120, c:"#aae0fa", r:25},
+    {n:"PRIGIONE", t:"special"}, {n:"V. Accad.", p:140, c:"#d93a96", r:30}, {n:"SOC. ELE.", p:150, t:"soc", r:40}, {n:"C. Ateneo", p:140, c:"#d93a96", r:30}, {n:"P. Univ.", p:160, c:"#d93a96", r:35}, {n:"STAZ. OVEST", p:200, t:"staz", r:50}, {n:"V. Verdi", p:180, c:"#f7941d", r:45}, {n:"PROB.", t:"prob"}, {n:"C. R.Aura", p:180, c:"#f7941d", r:45}, {n:"P.zza Dante", p:200, c:"#f7941d", r:50},
+    {n:"PARKING", t:"special"}, {n:"V. Polo", p:220, c:"#ed1c24", r:60}, {n:"IMPREV.", t:"impr"}, {n:"C. Magel.", p:220, c:"#ed1c24", r:60}, {n:"L. Colom.", p:240, c:"#ed1c24", r:65}, {n:"STAZ. NORD", p:200, t:"staz", r:50}, {n:"V.le Cost.", p:260, c:"#fef200", r:75}, {n:"V.le Trai.", p:260, c:"#fef200", r:75}, {n:"SOC. ACQUA", p:150, t:"soc", r:40}, {n:"P.zza G.C.", p:280, c:"#fef200", r:80},
+    {n:"VAI IN PRIG.", t:"special"}, {n:"V. Roma", p:300, c:"#1fb25a", r:90}, {n:"C.so Mila.", p:300, c:"#1fb25a", r:90}, {n:"PROB.", t:"prob"}, {n:"V.le B.Aires", p:320, c:"#1fb25a", r:100}, {n:"STAZ. EST", p:200, t:"staz", r:50}, {n:"IMPREV.", t:"impr"}, {n:"P.zza Vitt.", p:350, c:"#0072bb", r:150}, {n:"TASSA", t:"tax", p:100}, {n:"P.co Vitt.", p:400, c:"#0072bb", r:200}
+];
+
+const gridMap = [
+    [11,11],[11,10],[11,9],[11,8],[11,7],[11,6],[11,5],[11,4],[11,3],[11,2],[11,1],
+    [10,1],[9,1],[8,1],[7,1],[6,1],[5,1],[4,1],[3,1],[2,1],[1,1],
+    [1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],
+    [2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11]
+];
+
+let players = [
+    {n:"Comets", m:1500, p:0, c:"#ff8c00", inJail: false, jailTurns: 0}, 
+    {n:"Falcons", m:1500, p:0, c:"#fdb927", inJail: false, jailTurns: 0}, 
+    {n:"Vipers", m:1500, p:0, c:"#2ecc71", inJail: false, jailTurns: 0}, 
+    {n:"Titans", m:1500, p:0, c:"#3498db", inJail: false, jailTurns: 0}
+];
+
+let turn = 0, owned = {}, tradeTarget = -1;
+
+function init() {
+    const board = document.getElementById('main-board');
+    boardData.forEach((d, i) => {
+        let c = document.createElement('div');
+        c.className = 'cell'; c.id = 'cell-'+i;
+        c.style.gridRow = gridMap[i][0]; c.style.gridColumn = gridMap[i][1];
+        if(d.c) c.innerHTML = `<div class="header" style="background:${d.c}"></div>`;
+        c.innerHTML += `<span>${d.n}</span>`;
+        if(d.p > 0) c.innerHTML += `<div class="price">${d.p}€</div>`;
+        board.appendChild(c);
+    });
+    document.getElementById('stat-0').classList.add('active-turn');
+    updatePos();
+}
+
+function startTurn() {
+    let p = players[turn];
+    if (p.inJail) {
+        if (!confirm(p.n + ": Sei in prigione. Paga 50€?")) {
+            p.jailTurns++;
+            if(p.jailTurns >= 3) { p.inJail = false; alert("Esce per decorrenza termini."); }
+            else { nextTurn(); return; }
+        } else { p.m -= 50; p.inJail = false; }
+    }
+    document.getElementById('roll-btn').disabled = true;
+    let roll = (Math.floor(Math.random()*6)+1) + (Math.floor(Math.random()*6)+1);
+    document.getElementById('dice-res').innerText = p.n + " lancia " + roll;
+    movePlayer(roll);
+}
+
+function movePlayer(steps) {
+    if(steps <= 0) { checkLanding(); return; }
+    players[turn].p = (players[turn].p + 1) % 40;
+    if(players[turn].p === 0) players[turn].m += 200;
+    updatePos(); updateMoneyUI();
+    setTimeout(() => movePlayer(steps - 1), 200);
+}
+
+function checkLanding() {
+    let cid = players[turn].p, cell = boardData[cid];
+    if(cid === 30) { players[turn].p = 10; players[turn].inJail = true; updatePos(); nextTurn(); return; }
+    if(cell.t === 'tax') { players[turn].m -= cell.p; nextTurn(); }
+    else if(owned[cid] !== undefined && owned[cid] !== turn) {
+        players[turn].m -= cell.r; players[owned[cid]].m += cell.r; nextTurn();
+    }
+    else if(cell.p && owned[cid] === undefined) {
+        document.getElementById('buy-popup').style.display = 'block';
+        document.getElementById('buy-text').innerText = "Compri " + cell.n + " per " + cell.p + "€?";
+    } else { nextTurn(); }
+    updateMoneyUI();
+}
+
+function openTrade(targetIdx) {
+    if(targetIdx === turn) { alert("Non puoi fare offerte a te stesso!"); return; }
+    tradeTarget = targetIdx;
+    let select = document.getElementById('trade-prop-select');
+    select.innerHTML = "";
+    let hasProp = false;
+    for(let cid in owned) {
+        if(owned[cid] === targetIdx) {
+            let opt = document.createElement('option');
+            opt.value = cid; opt.innerText = boardData[cid].n;
+            select.appendChild(opt);
+            hasProp = true;
+        }
+    }
+    if(!hasProp) { alert(players[targetIdx].n + " non ha proprietà!"); return; }
+    document.getElementById('trade-info').innerText = players[turn].n + " fai un'offerta a " + players[targetIdx].n;
+    document.getElementById('trade-popup').style.display = 'block';
+}
+
+function sendTradeOffer() {
+    let cid = document.getElementById('trade-prop-select').value;
+    let price = parseInt(document.getElementById('trade-amount').value);
+    if(players[turn].m < price) { alert("Non hai abbastanza soldi!"); return; }
+    
+    if(confirm(players[tradeTarget].n + ": " + players[turn].n + " offre " + price + "€ per " + boardData[cid].n + ". Accetti?")) {
+        players[turn].m -= price;
+        players[tradeTarget].m += price;
+        owned[cid] = turn;
+        document.getElementById('cell-'+cid).style.boxShadow = "inset 0 0 15px " + players[turn].c;
+        alert("Affare fatto!");
+    } else { alert("Offerta rifiutata."); }
+    closePopups(); updateMoneyUI();
+}
+
+function confirmBuy() {
+    let cid = players[turn].p;
+    if(players[turn].m >= boardData[cid].p) {
+        players[turn].m -= boardData[cid].p;
+        owned[cid] = turn;
+        document.getElementById('cell-'+cid).style.boxShadow = "inset 0 0 15px " + players[turn].c;
+    }
+    closePopups(); updateMoneyUI(); nextTurn();
+}
+
+function startAuctionFromRefusal() {
+    let cid = players[turn].p;
+    closePopups();
+    let bid = 10, winner = -1;
+    while(true) {
+        let bidder = prompt("ASTA " + boardData[cid].n + ". Prezzo attuale: " + bid + "€. Chi offre di più? (0,1,2,3 oppure 'fine')");
+        if(bidder === 'fine' || bidder === null) break;
+        let bIdx = parseInt(bidder);
+        if(!isNaN(bIdx) && players[bIdx].m >= bid + 10) {
+            bid += 10; winner = bIdx;
+        } else { alert("Offerta non valida o budget basso."); }
+    }
+    if(winner !== -1) {
+        players[winner].m -= bid; owned[cid] = winner;
+        document.getElementById('cell-'+cid).style.boxShadow = "inset 0 0 15px " + players[winner].c;
+        alert("Vinto da " + players[winner].n);
+    }
+    updateMoneyUI(); nextTurn();
+}
+
+function nextTurn() {
+    document.getElementById('stat-'+turn).classList.remove('active-turn');
+    document.getElementById('stat-'+turn).classList.toggle('jail-status', players[turn].inJail);
+    turn = (turn + 1) % 4;
+    document.getElementById('stat-'+turn).classList.add('active-turn');
+    document.getElementById('roll-btn').disabled = false;
+}
+
+function updateMoneyUI() { players.forEach((p, i) => document.getElementById('m'+i).innerText = p.m); }
+function closePopups() { document.querySelectorAll('.popup').forEach(p => p.style.display = 'none'); }
+function updatePos() {
+    players.forEach((p, i) => {
+        const cell = document.getElementById('cell-'+p.p).getBoundingClientRect();
+        const b = document.getElementById('main-board').getBoundingClientRect();
+        const t = document.getElementById('p'+i);
+        t.style.left = (cell.left - b.left + 15 + (i*2)) + 'px';
+        t.style.top = (cell.top - b.top + 15 + (i*2)) + 'px';
+    });
+}
+window.onload = init;
+</script>
+</body>
+</html>
