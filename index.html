@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<title>Court Tycoon - Trade & Jail Edition</title>
+<title>Court Tycoon - Trade, Jail & Auction</title>
 <style>
   body { font-family: 'Segoe UI', sans-serif; background: #121212; color: white; display: flex; flex-direction: column; align-items: center; margin: 0; padding-bottom: 20px; }
   #game-title { color: #ce1141; text-shadow: 2px 2px #000; margin: 10px; }
@@ -35,10 +35,70 @@
     font-weight: 900; font-size: 26px; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
   }
 
-  .popup { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 10px; border: 4px solid #ce1141; text-align: center; width: 350px; box-shadow: 0 0 100px black; }
+  .popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 10px; border: 4px solid #ce1141; text-align: center; width: 400px; box-shadow: 0 0 100px black; }
   button { padding: 8px 12px; cursor: pointer; background: #ce1141; color: white; border: none; border-radius: 4px; font-weight: bold; margin: 3px; }
   button:disabled { background: #555; cursor: not-allowed; }
   select, input { padding: 5px; margin: 5px; width: 80%; }
+
+  /* Griglia Offerte Asta */
+  .auc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .auc-player-box {
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    padding: 10px 6px;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .auc-player-box .auc-icon { font-size: 26px; margin-bottom: 2px; }
+  .auc-player-box .auc-name { font-weight: bold; font-size: 13px; margin-bottom: 2px; }
+  .auc-player-box .auc-budget { font-size: 11px; color: #555; margin-bottom: 6px; }
+  .auc-player-box input {
+    width: 85%;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 5px;
+    margin: 0 0 6px 0;
+    border: 2px solid #bbb;
+    border-radius: 5px;
+  }
+  .auc-bump-btn {
+    background: #e67e22;
+    font-size: 11px;
+    padding: 4px 8px;
+    margin: 0;
+    width: 85%;
+  }
+  .auc-player-box.leader {
+    background: #fff9e6;
+    box-shadow: 0 0 8px rgba(243, 156, 18, 0.7);
+  }
+  .auc-player-box.tied {
+    background: #fff0f0;
+    border-color: #e74c3c !important;
+    box-shadow: 0 0 8px rgba(231, 76, 60, 0.65);
+  }
+  #auc-tiebreak-box {
+    display: none;
+    background: #fff3cd;
+    border: 2px solid #f39c12;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .tie-btn {
+    background: #1d428a;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
 </style>
 </head>
 <body>
@@ -85,11 +145,16 @@
 
 <div id="auction-popup" class="popup" style="border-color: #f39c12;">
     <h2 style="color:#e67e22; margin:0;">🔨 ASTA</h2>
-    <p id="auc-item-name"></p>
-    <p id="auc-current-price">Prezzo: 10€</p>
-    <div id="auc-bid-container"></div>
+    <p id="auc-item-name" style="font-weight:bold; margin: 6px 0;"></p>
+    <p id="auc-current-price" style="font-size:13px; color:#333; margin: 4px 0;">Inserisci l'offerta sotto l'icona di ogni giocatore</p>
+    <div id="auc-bid-container" class="auc-grid"></div>
+    <div id="auc-tiebreak-box">
+        <div id="auc-tie-msg" style="font-weight:bold; margin-bottom:6px;"></div>
+        <div id="auc-tie-buttons"></div>
+    </div>
     <hr>
-    <button onclick="finishAuction()" style="background:#333; width:100%;">AGGIUDICATO</button>
+    <button onclick="finishAuction()" style="background:#27ae60; width:100%;">AGGIUDICATO</button>
+    <button onclick="cancelAuction()" style="background:#333; width:100%;">ANNULLA (NESSUNA OFFERTA)</button>
 </div>
 
 <div id="card-popup" class="popup">
@@ -114,13 +179,13 @@ const gridMap = [
 ];
 
 let players = [
-    {n:"Comets", m:1500, p:0, c:"#ff8c00", inJail: false, jailTurns: 0}, 
-    {n:"Falcons", m:1500, p:0, c:"#fdb927", inJail: false, jailTurns: 0}, 
-    {n:"Vipers", m:1500, p:0, c:"#2ecc71", inJail: false, jailTurns: 0}, 
-    {n:"Titans", m:1500, p:0, c:"#3498db", inJail: false, jailTurns: 0}
+    {n:"Comets", icon:"☄️", m:1500, p:0, c:"#ff8c00", inJail: false, jailTurns: 0}, 
+    {n:"Falcons", icon:"🦅", m:1500, p:0, c:"#fdb927", inJail: false, jailTurns: 0}, 
+    {n:"Vipers", icon:"🐍", m:1500, p:0, c:"#2ecc71", inJail: false, jailTurns: 0}, 
+    {n:"Titans", icon:"🛡️", m:1500, p:0, c:"#3498db", inJail: false, jailTurns: 0}
 ];
 
-let turn = 0, owned = {}, tradeTarget = -1;
+let turn = 0, owned = {}, tradeTarget = -1, aucCellIdx = -1;
 
 function init() {
     const board = document.getElementById('main-board');
@@ -218,24 +283,159 @@ function confirmBuy() {
     closePopups(); updateMoneyUI(); nextTurn();
 }
 
+// ASTA CON INPUT SOTTO OGNI ICONA, RILANCIO +10€ E GESTIONE PAREGGI
 function startAuctionFromRefusal() {
-    let cid = players[turn].p;
+    aucCellIdx = players[turn].p;
+    document.getElementById('buy-popup').style.display = 'none';
+    document.getElementById('auction-popup').style.display = 'block';
+    document.getElementById('auc-item-name').innerText = "Proprietà: " + boardData[aucCellIdx].n + " (Valore: " + boardData[aucCellIdx].p + "€)";
+    
+    const container = document.getElementById('auc-bid-container');
+    container.innerHTML = "";
+    
+    players.forEach((p, i) => {
+        const box = document.createElement('div');
+        box.className = 'auc-player-box';
+        box.id = 'auc-box-' + i;
+        box.style.borderColor = p.c;
+        box.innerHTML = `
+            <div class="auc-icon">${p.icon}</div>
+            <div class="auc-name" style="color:${p.c}">${p.n}</div>
+            <div class="auc-budget">Budget: ${p.m}€</div>
+            <input type="number" id="auc-input-${i}" min="0" max="${p.m}" placeholder="0€" oninput="evaluateAuctionState()">
+            <button type="button" class="auc-bump-btn" onclick="quickBumpAuction(${i})">+10€</button>
+        `;
+        container.appendChild(box);
+    });
+    evaluateAuctionState();
+}
+
+function quickBumpAuction(playerIdx) {
+    const p = players[playerIdx];
+    const input = document.getElementById('auc-input-' + playerIdx);
+    const currentMax = getCurrentMaxBid();
+    const currentVal = parseInt(input.value) || 0;
+    const nextBid = Math.max(currentVal, currentMax) + 10;
+
+    if (nextBid > p.m) {
+        alert(p.n + " non ha abbastanza budget per rilanciare a " + nextBid + "€!");
+        return;
+    }
+    input.value = nextBid;
+    evaluateAuctionState();
+}
+
+function getCurrentMaxBid() {
+    let maxBid = 0;
+    players.forEach((p, i) => {
+        const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
+        if (val > 0 && val <= p.m && val > maxBid) {
+            maxBid = val;
+        }
+    });
+    return maxBid;
+}
+
+function evaluateAuctionState() {
+    let maxBid = 0;
+    let validBids = [];
+
+    players.forEach((p, i) => {
+        const box = document.getElementById('auc-box-' + i);
+        box.classList.remove('leader', 'tied');
+        const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
+        if (val > 0 && val <= p.m) {
+            validBids.push({ idx: i, val });
+            if (val > maxBid) maxBid = val;
+        }
+    });
+
+    const tiedPlayers = validBids.filter(b => b.val === maxBid).map(b => b.idx);
+    const status = document.getElementById('auc-current-price');
+    const tieBox = document.getElementById('auc-tiebreak-box');
+    const tieMsg = document.getElementById('auc-tie-msg');
+    const tieButtons = document.getElementById('auc-tie-buttons');
+
+    if (tiedPlayers.length === 0) {
+        status.innerText = "Inserisci la cifra sotto l'icona o usa +10€";
+        tieBox.style.display = 'none';
+        return;
+    }
+
+    if (tiedPlayers.length === 1) {
+        const w = tiedPlayers[0];
+        document.getElementById('auc-box-' + w).classList.add('leader');
+        status.innerText = "In testa: " + players[w].icon + " " + players[w].n + " (" + maxBid + "€)";
+        tieBox.style.display = 'none';
+    } else {
+        tiedPlayers.forEach(idx => document.getElementById('auc-box-' + idx).classList.add('tied'));
+        const names = tiedPlayers.map(idx => players[idx].icon + " " + players[idx].n).join(" vs ");
+        status.innerText = "PAREGGIO a " + maxBid + "€: " + names;
+        tieBox.style.display = 'block';
+        tieMsg.innerText = "Spareggio rapido (usa +10€ su uno oppure assegna a:";
+        tieButtons.innerHTML = "";
+        tiedPlayers.forEach(idx => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tie-btn';
+            btn.innerText = "Assegna a " + players[idx].n;
+            btn.onclick = () => awardAuctionTo(idx, maxBid);
+            tieButtons.appendChild(btn);
+        });
+    }
+}
+
+function awardAuctionTo(winnerIdx, bid) {
+    players[winnerIdx].m -= bid;
+    owned[aucCellIdx] = winnerIdx;
+    document.getElementById('cell-' + aucCellIdx).style.boxShadow = "inset 0 0 15px " + players[winnerIdx].c;
+    alert("Aggiudicato a " + players[winnerIdx].n + " per " + bid + "€!");
     closePopups();
-    let bid = 10, winner = -1;
-    while(true) {
-        let bidder = prompt("ASTA " + boardData[cid].n + ". Prezzo attuale: " + bid + "€. Chi offre di più? (0,1,2,3 oppure 'fine')");
-        if(bidder === 'fine' || bidder === null) break;
-        let bIdx = parseInt(bidder);
-        if(!isNaN(bIdx) && players[bIdx].m >= bid + 10) {
-            bid += 10; winner = bIdx;
-        } else { alert("Offerta non valida o budget basso."); }
+    updateMoneyUI();
+    nextTurn();
+}
+
+function finishAuction() {
+    let maxBid = 0;
+    let invalidPlayer = null;
+    let validBids = [];
+
+    players.forEach((p, i) => {
+        const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
+        if (val > p.m) {
+            invalidPlayer = p.n;
+        } else if (val > 0) {
+            validBids.push({ idx: i, val });
+            if (val > maxBid) maxBid = val;
+        }
+    });
+
+    if (invalidPlayer) {
+        alert(invalidPlayer + " ha inserito una cifra superiore al proprio budget!");
+        return;
     }
-    if(winner !== -1) {
-        players[winner].m -= bid; owned[cid] = winner;
-        document.getElementById('cell-'+cid).style.boxShadow = "inset 0 0 15px " + players[winner].c;
-        alert("Vinto da " + players[winner].n);
+
+    if (validBids.length === 0 || maxBid === 0) {
+        alert("Nessuna offerta valida inserita. La proprietà resta libera.");
+        closePopups();
+        nextTurn();
+        return;
     }
-    updateMoneyUI(); nextTurn();
+
+    const tiedPlayers = validBids.filter(b => b.val === maxBid).map(b => b.idx);
+    if (tiedPlayers.length > 1) {
+        evaluateAuctionState();
+        alert("C'è un pareggio a " + maxBid + "€! Usa +10€ per rilanciare oppure scegli il vincitore dallo spareggio.");
+        return;
+    }
+
+    awardAuctionTo(tiedPlayers[0], maxBid);
+}
+
+function cancelAuction() {
+    alert("Asta annullata. La proprietà resta libera.");
+    closePopups();
+    nextTurn();
 }
 
 function nextTurn() {
