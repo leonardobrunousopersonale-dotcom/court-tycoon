@@ -18,13 +18,13 @@
 
   .token { width: 28px; height: 28px; position: absolute; z-index: 100; transition: all 0.25s ease; font-size: 20px; display: flex; align-items: center; justify-content: center; pointer-events: none; text-shadow: 1px 1px 2px black; }
   
-  .ui { background: #222; padding: 15px; border-radius: 10px; width: 840px; text-align: center; border: 2px solid #ce1141; margin: 15px; }
+  .ui { background: #222; padding: 15px; border-radius: 10px; width: 860px; text-align: center; border: 2px solid #ce1141; margin: 15px; }
   .stats { display: flex; justify-content: space-around; margin-bottom: 10px; flex-wrap: wrap; }
-  .p-card { padding: 8px; border-radius: 5px; border: 2px solid transparent; transition: 0.3s; margin: 5px; min-width: 175px; }
+  .p-card { padding: 8px; border-radius: 5px; border: 2px solid transparent; transition: 0.3s; margin: 5px; min-width: 185px; }
   .active-turn { border-color: #f1c40f; background: #444; box-shadow: 0 0 10px #f1c40f; }
   .jail-status { opacity: 0.7; border: 2px dotted #ff4444 !important; }
   .bankrupt-status { opacity: 0.35; text-decoration: line-through; filter: grayscale(1); }
-  .card-badge { display: inline-block; margin-top: 4px; background: #f1c40f; color: #111; font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: bold; }
+  .card-badge { display: inline-block; margin-left: 4px; background: #f1c40f; color: #111; font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: bold; }
 
   .dice-stage { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 10px; }
   .die {
@@ -43,17 +43,37 @@
   .save-status { font-size: 12px; color: #2ecc71; background: #181818; padding: 5px 10px; border-radius: 4px; border: 1px solid #333; }
   .reset-btn { background: #34495e; }
 
-  .center-logo { grid-column: 2 / 11; grid-row: 2 / 11; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .center-logo { grid-column: 2 / 11; grid-row: 2 / 11; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; position: relative; padding: 12px; }
+  .center-top { display: flex; align-items: center; gap: 16px; }
   .league-badge {
-    width: 110px; height: 160px; border-radius: 18px; border: 4px solid #1d428a;
+    width: 82px; height: 118px; border-radius: 14px; border: 4px solid #1d428a;
     background: linear-gradient(180deg, #ce1141 0%, #ce1141 50%, #1d428a 50%, #1d428a 100%);
     display: flex; align-items: center; justify-content: center; color: #fff;
-    font-weight: 900; font-size: 26px; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    font-weight: 900; font-size: 22px; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
   }
+
+  /* Mazzi impilati sul tabellone */
+  .decks-row { display: flex; gap: 38px; align-items: center; justify-content: center; width: 100%; }
+  .deck-stack-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .deck-stack { position: relative; width: 132px; height: 84px; }
+  .stack-layer {
+    position: absolute; inset: 0; border-radius: 10px; border: 2px solid #222;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+  }
+  .stack-layer.l1 { transform: translate(6px, 6px); opacity: 0.7; }
+  .stack-layer.l2 { transform: translate(3px, 3px); opacity: 0.85; }
+  .stack-top {
+    position: relative; width: 100%; height: 100%; border-radius: 10px; border: 2px solid #222;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 13px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+  .impr-bg { background: linear-gradient(135deg, #f39c12, #d35400); }
+  .prob-bg { background: linear-gradient(135deg, #3498db, #1d428a); }
+  .deck-count { font-size: 11px; color: #333; font-weight: 700; }
 
   .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 290; }
   .popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 300; background: white; color: black; padding: 20px; border-radius: 12px; border: 4px solid #ce1141; text-align: center; width: 440px; max-height: 86vh; overflow-y: auto; box-shadow: 0 0 100px black; }
-  button { padding: 7px 11px; cursor: pointer; background: #ce1141; color: white; border: none; border-radius: 5px; font-weight: bold; margin: 3px; font-size: 12px; }
+  button { padding: 6px 10px; cursor: pointer; background: #ce1141; color: white; border: none; border-radius: 5px; font-weight: bold; margin: 2px; font-size: 12px; }
   button:disabled { background: #555; cursor: not-allowed; }
   select, input { padding: 6px; margin: 5px; width: 82%; border-radius: 5px; border: 1px solid #aaa; }
 
@@ -74,28 +94,11 @@
   .mort-btn { background: #7f8c8d; }
   .redeem-btn { background: #27ae60; }
 
-  /* Animazione carta Imprevisto / Probabilità */
-  .deck-card {
-    perspective: 900px;
-    width: 260px;
-    height: 175px;
-    margin: 12px auto;
-  }
-  .deck-card-inner {
-    width: 100%; height: 100%;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.65s cubic-bezier(.2,.8,.2,1);
-  }
+  .deck-card { perspective: 900px; width: 260px; height: 175px; margin: 12px auto; }
+  .deck-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(.2,.8,.2,1); }
   .deck-card.flipped .deck-card-inner { transform: rotateY(180deg); }
-  .deck-face {
-    position: absolute; inset: 0; backface-visibility: hidden;
-    border-radius: 12px; padding: 16px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; border: 3px solid #222;
-  }
-  .deck-back { color: #fff; font-size: 24px; font-weight: 900; }
-  .deck-back.impr { background: linear-gradient(135deg, #f39c12, #d35400); }
-  .deck-back.prob { background: linear-gradient(135deg, #3498db, #1d428a); }
+  .deck-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid #222; }
+  .deck-back { color: #fff; font-size: 22px; font-weight: 900; }
   .deck-front { background: #fffdf5; color: #111; transform: rotateY(180deg); }
 </style>
 </head>
@@ -108,18 +111,22 @@
         <div id="stat-0" class="p-card" style="color:#ff8c00">☄️ Comets: <span id="m0">1500</span>€ <span id="jc0"></span><br>
             <button id="trade-btn-0" onclick="openTrade(0)">OFFERTA</button>
             <button id="mort-btn-0" onclick="openMortgage(0)" style="background:#555">IPOTECA</button>
+            <button id="jailcard-btn-0" onclick="useFreeJailCard(0)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-1" class="p-card" style="color:#fdb927">🦅 Falcons: <span id="m1">1500</span>€ <span id="jc1"></span><br>
             <button id="trade-btn-1" onclick="openTrade(1)">OFFERTA</button>
             <button id="mort-btn-1" onclick="openMortgage(1)" style="background:#555">IPOTECA</button>
+            <button id="jailcard-btn-1" onclick="useFreeJailCard(1)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-2" class="p-card" style="color:#2ecc71">🐍 Vipers: <span id="m2">1500</span>€ <span id="jc2"></span><br>
             <button id="trade-btn-2" onclick="openTrade(2)">OFFERTA</button>
             <button id="mort-btn-2" onclick="openMortgage(2)" style="background:#555">IPOTECA</button>
+            <button id="jailcard-btn-2" onclick="useFreeJailCard(2)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
         <div id="stat-3" class="p-card" style="color:#3498db">🛡️ Titans: <span id="m3">1500</span>€ <span id="jc3"></span><br>
             <button id="trade-btn-3" onclick="openTrade(3)">OFFERTA</button>
             <button id="mort-btn-3" onclick="openMortgage(3)" style="background:#555">IPOTECA</button>
+            <button id="jailcard-btn-3" onclick="useFreeJailCard(3)" style="background:#d4ac0d; color:#111" disabled>ESCI GRATIS</button>
         </div>
     </div>
 
@@ -139,33 +146,53 @@
 <div class="board" id="main-board">
   <div id="p0" class="token">☄️</div><div id="p1" class="token">🦅</div><div id="p2" class="token">🐍</div><div id="p3" class="token">🛡️</div>
   <div class="center-logo">
-      <div class="league-badge">HBL</div>
-      <h3 style="color:#1d428a;">HOOP BOARD LEAGUE</h3>
+      <div class="center-top">
+          <div class="league-badge">HBL</div>
+          <div>
+              <h3 style="color:#1d428a; margin:0;">HOOP BOARD LEAGUE</h3>
+              <div style="font-size:11px; color:#555;">Mazzi separati sul campo</div>
+          </div>
+      </div>
+      <div class="decks-row">
+          <div class="deck-stack-wrap" onclick="inspectDeck('impr')">
+              <div class="deck-stack">
+                  <div class="stack-layer l1 impr-bg"></div>
+                  <div class="stack-layer l2 impr-bg"></div>
+                  <div class="stack-top impr-bg">❓ IMPREVISTI</div>
+              </div>
+              <div id="impr-count" class="deck-count">4 carte</div>
+          </div>
+          <div class="deck-stack-wrap" onclick="inspectDeck('prob')">
+              <div class="deck-stack">
+                  <div class="stack-layer l1 prob-bg"></div>
+                  <div class="stack-layer l2 prob-bg"></div>
+                  <div class="stack-top prob-bg">🎁 PROBABILITÀ</div>
+              </div>
+              <div id="prob-count" class="deck-count">4 carte</div>
+          </div>
+      </div>
   </div>
 </div>
 
 <div id="backdrop" class="backdrop"></div>
 
-<!-- Popup generico (sostituisce alert/confirm) -->
 <div id="msg-popup" class="popup" style="border-color:#1d428a;">
     <h3 id="msg-title" style="margin-top:0;">AVVISO</h3>
     <p id="msg-body" style="white-space:pre-line; font-size:14px;"></p>
     <div id="msg-actions"></div>
 </div>
 
-<!-- Popup Prigione -->
 <div id="jail-popup" class="popup" style="border-color:#e74c3c;">
     <h3 style="margin-top:0;">⛓️ IN PRIGIONE</h3>
     <p id="jail-text" style="white-space:pre-line; font-size:13px;"></p>
     <div id="jail-actions"></div>
 </div>
 
-<!-- Popup Carta Animata -->
 <div id="card-popup" class="popup" style="border-color:#f39c12;">
     <h3 id="card-popup-title" style="margin-top:0;">CARTA</h3>
     <div id="deck-card" class="deck-card">
         <div class="deck-card-inner">
-            <div id="deck-back" class="deck-face deck-back impr">PESCA...</div>
+            <div id="deck-back" class="deck-face deck-back impr-bg">PESCA...</div>
             <div class="deck-face deck-front">
                 <div id="card-effect-icon" style="font-size:32px; margin-bottom:6px;">✨</div>
                 <div id="card-effect-text" style="font-size:13px; font-weight:bold;"></div>
@@ -175,14 +202,12 @@
     <button id="card-ok-btn" onclick="applyAndCloseCard()" disabled>CONTINUA</button>
 </div>
 
-<!-- Popup Acquisto -->
 <div id="buy-popup" class="popup">
     <p id="buy-text" style="white-space:pre-line;"></p>
     <button id="buy-confirm-btn" onclick="confirmBuy()">COMPRA</button>
     <button onclick="startAuctionFromRefusal()" style="background:#f39c12">ASTA</button>
 </div>
 
-<!-- Popup Trade -->
 <div id="trade-popup" class="popup" style="border-color: #3498db;">
     <h3>🤝 TRATTATIVA COMMERCIALE</h3>
     <p id="trade-info"></p>
@@ -195,7 +220,6 @@
     <button onclick="closePopupById('trade-popup')" style="background:#333">CHIUDI</button>
 </div>
 
-<!-- Popup Ipoteche / Debito -->
 <div id="mortgage-popup" class="popup" style="border-color: #7f8c8d;">
     <h3 id="mort-title">🏦 IPOTECHE & RISCATTI</h3>
     <p id="mort-subtitle" style="font-size:12px; color:#444; white-space:pre-line;"></p>
@@ -203,7 +227,6 @@
     <div id="mort-footer" style="margin-top:10px;"></div>
 </div>
 
-<!-- Popup Asta -->
 <div id="auction-popup" class="popup" style="border-color: #f39c12;">
     <h2 style="color:#e67e22; margin:0;">🔨 ASTA</h2>
     <p id="auc-item-name" style="font-weight:bold; margin: 6px 0;"></p>
@@ -220,7 +243,8 @@
 
 <script>
 const MIN_CASH_RESERVE = 1;
-const STORAGE_KEY = 'court_tycoon_save_v2';
+const STORAGE_KEY = 'court_tycoon_save_v4';
+const JAIL_CARD_PRICE = 50;
 
 const boardData = [
     {n:"VIA!", t:"special"}, {n:"Vicolo Corto", p:60, c:"#955436", r:10}, {n:"PROB.", t:"prob"}, {n:"Vicolo Stretto", p:60, c:"#955436", r:10}, {n:"TASSA", t:"tax", p:200}, {n:"STAZ. SUD", p:200, t:"staz", r:50}, {n:"Bastioni", p:100, c:"#aae0fa", r:20}, {n:"IMPREV.", t:"impr"}, {n:"V. Monti", p:100, c:"#aae0fa", r:20}, {n:"V. Vesuvio", p:120, c:"#aae0fa", r:25},
@@ -236,35 +260,36 @@ const gridMap = [
     [2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11]
 ];
 
-const CARDS = {
-    impr: [
-        { icon: "🎟️", text: "Esci gratis di prigione! Tienila da parte per il prossimo blocco.", type: "jail_card" },
-        { icon: "🏆", text: "Vittoria All-Star Game! Ricevi +150€.", type: "money", amount: 150 },
-        { icon: "🚨", text: "Fallo tecnico ripetuto! Multa di 100€.", type: "money", amount: -100 },
-        { icon: "⛓️", text: "Espulsione immediata! Vai in Prigione senza passare dal VIA.", type: "go_jail" }
-    ],
-    prob: [
-        { icon: "🎟️", text: "Permesso speciale della Lega: Esci gratis di prigione!", type: "jail_card" },
-        { icon: "💰", text: "Rimborso sponsor! Ricevi +100€.", type: "money", amount: 100 },
-        { icon: "🏟️", text: "Manutenzione palazzetto: paga 80€.", type: "money", amount: -80 },
-        { icon: "🚀", text: "Avanza fino al VIA e incassa 200€!", type: "go_start" }
-    ]
-};
+function createDecks() {
+    return {
+        impr: [
+            { id: "impr-jail", icon: "🎟️", text: "Esci gratis di prigione! Tienila da parte per il prossimo blocco.", type: "jail_card", deck: "impr" },
+            { id: "impr-win", icon: "🏆", text: "Vittoria All-Star Game! Ricevi +150€.", type: "money", amount: 150, deck: "impr" },
+            { id: "impr-fine", icon: "🚨", text: "Fallo tecnico ripetuto! Multa di 100€.", type: "money", amount: -100, deck: "impr" },
+            { id: "impr-jailgo", icon: "⛓️", text: "Espulsione immediata! Vai in Prigione senza passare dal VIA.", type: "go_jail", deck: "impr" }
+        ],
+        prob: [
+            { id: "prob-jail", icon: "🎟️", text: "Permesso speciale della Lega: Esci gratis di prigione!", type: "jail_card", deck: "prob" },
+            { id: "prob-sponsor", icon: "💰", text: "Rimborso sponsor! Ricevi +100€.", type: "money", amount: 100, deck: "prob" },
+            { id: "prob-maint", icon: "🏟️", text: "Manutenzione palazzetto: paga 80€.", type: "money", amount: -80, deck: "prob" },
+            { id: "prob-start", icon: "🚀", text: "Avanza fino al VIA e incassa 200€!", type: "go_start", deck: "prob" }
+        ]
+    };
+}
 
 function createInitialPlayers() {
     return [
-        {n:"Comets", icon:"☄️", m:1500, p:0, c:"#ff8c00", inJail: false, jailTurns: 0, bankrupt: false, getOutOfJailCard: false}, 
-        {n:"Falcons", icon:"🦅", m:1500, p:0, c:"#fdb927", inJail: false, jailTurns: 0, bankrupt: false, getOutOfJailCard: false}, 
-        {n:"Vipers", icon:"🐍", m:1500, p:0, c:"#2ecc71", inJail: false, jailTurns: 0, bankrupt: false, getOutOfJailCard: false}, 
-        {n:"Titans", icon:"🛡️", m:1500, p:0, c:"#3498db", inJail: false, jailTurns: 0, bankrupt: false, getOutOfJailCard: false}
+        {n:"Comets", icon:"☄️", m:1500, p:0, c:"#ff8c00", inJail: false, jailTurns: 0, bankrupt: false, jailCard: null}, 
+        {n:"Falcons", icon:"🦅", m:1500, p:0, c:"#fdb927", inJail: false, jailTurns: 0, bankrupt: false, jailCard: null}, 
+        {n:"Vipers", icon:"🐍", m:1500, p:0, c:"#2ecc71", inJail: false, jailTurns: 0, bankrupt: false, jailCard: null}, 
+        {n:"Titans", icon:"🛡️", m:1500, p:0, c:"#3498db", inJail: false, jailTurns: 0, bankrupt: false, jailCard: null}
     ];
 }
 
 let players = createInitialPlayers();
+let decks = createDecks();
 let turn = 0, owned = {}, mortgaged = {}, tradeTarget = -1, aucCellIdx = -1, aucMinBid = 10;
-let pendingDebt = null; // { playerIdx, amount, creditorIdx, reason, onResolved }
-let pendingCard = null; // { deckType, card }
-let jailRollMoveAfterFee = null; // { roll }
+let pendingDebt = null, pendingCard = null, jailRollMoveAfterFee = null;
 
 function showBackdrop() { document.getElementById('backdrop').style.display = 'block'; }
 function hideBackdropIfNoPopup() {
@@ -284,19 +309,26 @@ function showPopupMessage(title, body, buttons = [{ label: "OK", color: "#1d428a
         const btn = document.createElement('button');
         btn.innerText = b.label;
         if (b.color) btn.style.background = b.color;
-        btn.onclick = () => {
-            closePopupById('msg-popup');
-            if (b.onClick) b.onClick();
-        };
+        btn.onclick = () => { closePopupById('msg-popup'); if (b.onClick) b.onClick(); };
         actions.appendChild(btn);
     });
     openPopupById('msg-popup');
 }
 
+function updateDeckCountsUI() {
+    document.getElementById('impr-count').innerText = decks.impr.length + " carte";
+    document.getElementById('prob-count').innerText = decks.prob.length + " carte";
+}
+
+function inspectDeck(deckType) {
+    const name = deckType === 'impr' ? 'IMPREVISTI' : 'PROBABILITÀ';
+    showPopupMessage("MAZZO " + name, "Carte rimaste nel mazzo: " + decks[deckType].length + "\nViene pescata la carta in cima e, se usata/restituita, torna in fondo al mazzo.");
+}
+
 function saveGameState() {
     try {
         const payload = {
-            players, turn, owned, mortgaged,
+            players, decks, turn, owned, mortgaged,
             diceRes: document.getElementById('dice-res').innerText,
             savedAt: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
         };
@@ -312,7 +344,8 @@ function loadGameState() {
         if (!raw) return false;
         const data = JSON.parse(raw);
         if (!Array.isArray(data.players) || data.players.length !== 4) return false;
-        players = data.players.map(p => ({ getOutOfJailCard: false, ...p }));
+        players = data.players.map(p => ({ jailCard: null, ...p }));
+        decks = data.decks && data.decks.impr && data.decks.prob ? data.decks : createDecks();
         turn = typeof data.turn === 'number' ? data.turn : 0;
         owned = data.owned || {};
         mortgaged = data.mortgaged || {};
@@ -331,11 +364,12 @@ function openResetConfirm() {
 function resetGame() {
     localStorage.removeItem(STORAGE_KEY);
     players = createInitialPlayers();
+    decks = createDecks();
     turn = 0; owned = {}; mortgaged = {}; pendingDebt = null; pendingCard = null; jailRollMoveAfterFee = null;
     closeAllPopups();
     document.getElementById('dice-res').innerText = "Partita resettata! Benvenuti al Trade Deadline.";
     for (let cid = 0; cid < boardData.length; cid++) renderCellStyle(cid);
-    syncPlayerCardsUI(); updateMoneyUI(); updatePos(); saveGameState();
+    syncPlayerCardsUI(); updateMoneyUI(); updateDeckCountsUI(); updatePos(); saveGameState();
 }
 
 function maxSpendable(playerIdx) {
@@ -373,10 +407,11 @@ function syncPlayerCardsUI() {
         stat.classList.toggle('active-turn', i === turn && !p.bankrupt);
         stat.classList.toggle('jail-status', !!p.inJail && !p.bankrupt);
         stat.classList.toggle('bankrupt-status', !!p.bankrupt);
-        document.getElementById('jc' + i).innerHTML = p.getOutOfJailCard ? '<span class="card-badge">🎟️</span>' : '';
+        document.getElementById('jc' + i).innerHTML = p.jailCard ? '<span class="card-badge">🎟️</span>' : '';
         document.getElementById('p' + i).style.display = p.bankrupt ? 'none' : 'flex';
         document.getElementById('trade-btn-' + i).disabled = !!p.bankrupt;
         document.getElementById('mort-btn-' + i).disabled = !!p.bankrupt;
+        document.getElementById('jailcard-btn-' + i).disabled = !!p.bankrupt || !p.jailCard || !p.inJail || i !== turn;
     });
     if (aliveCount <= 1) {
         const winner = players.find(p => !p.bankrupt);
@@ -385,6 +420,27 @@ function syncPlayerCardsUI() {
     } else {
         document.getElementById('roll-btn').disabled = !!pendingDebt;
     }
+}
+
+function returnJailCardToBottom(card) {
+    if (!card) return;
+    const deckKey = card.deck === 'prob' ? 'prob' : 'impr';
+    decks[deckKey].push(card);
+    updateDeckCountsUI();
+}
+
+function useFreeJailCard(playerIdx) {
+    const p = players[playerIdx];
+    if (playerIdx !== turn || !p.jailCard || !p.inJail || p.bankrupt) return;
+    const used = p.jailCard;
+    p.jailCard = null;
+    p.inJail = false;
+    p.jailTurns = 0;
+    returnJailCardToBottom(used);
+    syncPlayerCardsUI(); saveGameState();
+    showPopupMessage("ESCI GRATIS", p.icon + " " + p.n + " ha usato la carta Esci Gratis! La carta è tornata in fondo al mazzo.", [
+        { label: "TIRA I DADI", onClick: startTurn }
+    ]);
 }
 
 function init() {
@@ -400,7 +456,7 @@ function init() {
     });
     const loaded = loadGameState();
     for (let cid = 0; cid < boardData.length; cid++) renderCellStyle(cid);
-    syncPlayerCardsUI(); updateMoneyUI(); updatePos();
+    syncPlayerCardsUI(); updateMoneyUI(); updateDeckCountsUI(); updatePos();
     if (!loaded) saveGameState();
 }
 
@@ -410,9 +466,8 @@ function animateDice(callback) {
     d1.classList.add('rolling'); d2.classList.add('rolling');
     let ticks = 0;
     const interval = setInterval(() => {
-        const a = Math.floor(Math.random()*6)+1;
-        const b = Math.floor(Math.random()*6)+1;
-        d1.innerText = a; d2.innerText = b;
+        d1.innerText = Math.floor(Math.random()*6)+1;
+        d2.innerText = Math.floor(Math.random()*6)+1;
         ticks++;
         if (ticks >= 10) {
             clearInterval(interval);
@@ -429,11 +484,7 @@ function startTurn() {
     let p = players[turn];
     if (p.bankrupt) { nextTurn(); return; }
     if (pendingDebt) { openMortgage(pendingDebt.playerIdx); return; }
-
-    if (p.inJail) {
-        openJailPopup();
-        return;
-    }
+    if (p.inJail) { openJailPopup(); return; }
 
     document.getElementById('roll-btn').disabled = true;
     animateDice((r1, r2) => {
@@ -454,38 +505,26 @@ function openJailPopup() {
     const actions = document.getElementById('jail-actions');
     actions.innerHTML = "";
 
-    if (p.getOutOfJailCard) {
+    if (p.jailCard) {
         const cardBtn = document.createElement('button');
-        cardBtn.style.background = "#f1c40f";
-        cardBtn.style.color = "#111";
-        cardBtn.innerText = "USA CARTA ESCI GRATIS";
-        cardBtn.onclick = () => {
-            p.getOutOfJailCard = false;
-            p.inJail = false;
-            p.jailTurns = 0;
-            closePopupById('jail-popup');
-            syncPlayerCardsUI(); saveGameState();
-            startTurn();
-        };
+        cardBtn.style.background = "#f1c40f"; cardBtn.style.color = "#111";
+        cardBtn.innerText = "ESCI GRATIS DI PRIGIONE";
+        cardBtn.onclick = () => { closePopupById('jail-popup'); useFreeJailCard(turn); };
         actions.appendChild(cardBtn);
     }
 
     const payBtn = document.createElement('button');
-    payBtn.style.background = "#27ae60";
-    payBtn.innerText = "PAGA 50€ E ESCI";
+    payBtn.style.background = "#27ae60"; payBtn.innerText = "PAGA 50€ E ESCI";
     payBtn.onclick = () => {
         closePopupById('jail-popup');
         chargeAmountWithDebt(turn, 50, null, "Cauzione Prigione", () => {
-            p.inJail = false; p.jailTurns = 0;
-            syncPlayerCardsUI(); saveGameState();
-            startTurn();
+            p.inJail = false; p.jailTurns = 0; syncPlayerCardsUI(); saveGameState(); startTurn();
         });
     };
     actions.appendChild(payBtn);
 
     const rollBtn = document.createElement('button');
-    rollBtn.style.background = "#1d428a";
-    rollBtn.innerText = "TIRA DADI (DOPPIO)";
+    rollBtn.style.background = "#1d428a"; rollBtn.innerText = "TIRA DADI (DOPPIO)";
     rollBtn.onclick = () => {
         closePopupById('jail-popup');
         document.getElementById('roll-btn').disabled = true;
@@ -495,28 +534,22 @@ function openJailPopup() {
             if (r1 === r2) {
                 p.inJail = false; p.jailTurns = 0;
                 document.getElementById('dice-res').innerText = "DOPPIO " + r1 + "-" + r2 + "! " + p.n + " esce di prigione!";
-                syncPlayerCardsUI(); saveGameState();
-                movePlayer(roll);
+                syncPlayerCardsUI(); saveGameState(); movePlayer(roll);
             } else if (p.jailTurns >= 3) {
                 document.getElementById('dice-res').innerText = "3° tentativo fallito (" + r1 + "-" + r2 + "): cauzione 50€ obbligatoria!";
                 jailRollMoveAfterFee = { roll };
                 chargeAmountWithDebt(turn, 50, null, "Cauzione obbligatoria al 3° turno", () => {
-                    p.inJail = false; p.jailTurns = 0;
-                    syncPlayerCardsUI(); saveGameState();
+                    p.inJail = false; p.jailTurns = 0; syncPlayerCardsUI(); saveGameState();
                     const savedRoll = jailRollMoveAfterFee ? jailRollMoveAfterFee.roll : roll;
-                    jailRollMoveAfterFee = null;
-                    movePlayer(savedRoll);
+                    jailRollMoveAfterFee = null; movePlayer(savedRoll);
                 });
             } else {
                 saveGameState();
-                showPopupMessage("ANCORA IN PRIGIONE", p.n + " ha lanciato " + r1 + " + " + r2 + " (niente doppio). Resta in prigione.", [
-                    { label: "OK", onClick: nextTurn }
-                ]);
+                showPopupMessage("ANCORA IN PRIGIONE", p.n + " ha lanciato " + r1 + " + " + r2 + " (niente doppio).", [{ label: "OK", onClick: nextTurn }]);
             }
         });
     };
     actions.appendChild(rollBtn);
-
     openPopupById('jail-popup');
 }
 
@@ -529,12 +562,48 @@ function chargeAmountWithDebt(playerIdx, amount, creditorIdx, reason, onResolved
         if (onResolved) onResolved();
         return;
     }
-
-    // Va in negativo: deve ipotecare subito
     p.m -= amount;
     pendingDebt = { playerIdx, amount, creditorIdx, reason, onResolved };
     updateMoneyUI(); saveGameState();
     openMortgage(playerIdx);
+}
+
+function offerJailCardToPlayers(debtorIdx, creditorIdx) {
+    const debtor = players[debtorIdx];
+    if (!debtor.jailCard) { declareBankruptcy(debtorIdx, creditorIdx); return; }
+
+    const candidates = players
+        .map((pl, idx) => ({ pl, idx }))
+        .filter(({ pl, idx }) => idx !== debtorIdx && !pl.bankrupt && canVoluntarilyPay(idx, JAIL_CARD_PRICE));
+
+    function askCandidate(pos) {
+        if (pos >= candidates.length) {
+            const card = debtor.jailCard;
+            debtor.jailCard = null;
+            debtor.m += JAIL_CARD_PRICE;
+            returnJailCardToBottom(card);
+            updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
+            showPopupMessage("VENDUTA ALLA BANCA", "Tutti hanno rifiutato: la carta Esci Gratis è stata venduta alla banca per " + JAIL_CARD_PRICE + "€ ed è tornata in fondo al mazzo.", [
+                { label: "VERIFICA DEBITO", onClick: () => openMortgage(debtorIdx) }
+            ]);
+            return;
+        }
+        const cand = candidates[pos];
+        showPopupMessage("OFFERTA CARTA ESCI GRATIS",
+            cand.pl.icon + " " + cand.pl.n + ": vuoi comprare la carta Esci Gratis di " + debtor.n + " al prezzo fisso di " + JAIL_CARD_PRICE + "€?", [
+            { label: "SÌ (COMPRA " + JAIL_CARD_PRICE + "€)", color: "#27ae60", onClick: () => {
+                cand.pl.m -= JAIL_CARD_PRICE;
+                debtor.m += JAIL_CARD_PRICE;
+                cand.pl.jailCard = debtor.jailCard;
+                debtor.jailCard = null;
+                updateMoneyUI(); syncPlayerCardsUI(); saveGameState();
+                openMortgage(debtorIdx);
+            }},
+            { label: "NO", color: "#333", onClick: () => askCandidate(pos + 1) }
+        ]);
+    }
+
+    askCandidate(0);
 }
 
 function resolvePendingDebt() {
@@ -543,9 +612,7 @@ function resolvePendingDebt() {
     const p = players[d.playerIdx];
 
     if (p.m >= 0) {
-        if (d.creditorIdx !== null && !players[d.creditorIdx].bankrupt) {
-            players[d.creditorIdx].m += d.amount;
-        }
+        if (d.creditorIdx !== null && !players[d.creditorIdx].bankrupt) players[d.creditorIdx].m += d.amount;
         pendingDebt = null;
         closePopupById('mortgage-popup');
         updateMoneyUI(); saveGameState();
@@ -556,32 +623,30 @@ function resolvePendingDebt() {
     }
 
     const canMortgageMore = Object.keys(owned).some(cid => owned[cid] === d.playerIdx && !mortgaged[cid]);
-    if (!canMortgageMore) {
+    if (!canMortgageMore && p.jailCard) {
+        closePopupById('mortgage-popup');
+        offerJailCardToPlayers(d.playerIdx, d.creditorIdx);
+    } else if (!canMortgageMore) {
         declareBankruptcy(d.playerIdx, d.creditorIdx);
     }
 }
 
 function declareBankruptcy(playerIdx, creditorIdx = null) {
     const p = players[playerIdx];
-    p.bankrupt = true;
-    p.m = 0;
-    p.getOutOfJailCard = false;
-    pendingDebt = null;
+    if (p.jailCard) { returnJailCardToBottom(p.jailCard); p.jailCard = null; }
+    p.bankrupt = true; p.m = 0; pendingDebt = null;
     closeAllPopups();
 
     for (let cid in owned) {
         if (owned[cid] === playerIdx) {
             if (creditorIdx !== null && !players[creditorIdx].bankrupt) {
-                owned[cid] = creditorIdx;
-                renderCellStyle(cid);
+                owned[cid] = creditorIdx; renderCellStyle(cid);
             } else {
-                delete owned[cid];
-                delete mortgaged[cid];
-                renderCellStyle(cid);
+                delete owned[cid]; delete mortgaged[cid]; renderCellStyle(cid);
             }
         }
     }
-    syncPlayerCardsUI(); updateMoneyUI(); saveGameState();
+    syncPlayerCardsUI(); updateMoneyUI(); updateDeckCountsUI(); saveGameState();
 
     const alive = players.filter(pl => !pl.bankrupt);
     if (alive.length === 1) {
@@ -598,8 +663,7 @@ function openMortgage(playerIdx) {
     if (p.bankrupt) return;
     const list = document.getElementById('mort-list');
     const footer = document.getElementById('mort-footer');
-    list.innerHTML = "";
-    footer.innerHTML = "";
+    list.innerHTML = ""; footer.innerHTML = "";
 
     const props = Object.keys(owned).filter(cid => owned[cid] === playerIdx);
     const isDebtMode = pendingDebt && pendingDebt.playerIdx === playerIdx;
@@ -607,20 +671,17 @@ function openMortgage(playerIdx) {
     document.getElementById('mort-title').innerText = isDebtMode ? "⚠️ DEBITO DA SALDARE" : "🏦 IPOTECHE & RISCATTI";
     document.getElementById('mort-subtitle').innerText =
         p.icon + " " + p.n + " | Saldo attuale: " + p.m + "€" +
-        (isDebtMode ? "\nMotivo: " + pendingDebt.reason + " (" + pendingDebt.amount + "€). Ipoteca subito per tornare >= 0€!" : "");
+        (isDebtMode ? "\nMotivo: " + pendingDebt.reason + " (" + pendingDebt.amount + "€)." : "");
 
     if (props.length === 0) {
         list.innerHTML = "<p style='font-size:12px; color:#666;'>Nessuna proprietà posseduta.</p>";
     } else {
         props.forEach(cid => {
-            const cell = boardData[cid];
-            const isMort = !!mortgaged[cid];
-            const row = document.createElement('div');
-            row.className = 'mort-row';
+            const cell = boardData[cid]; const isMort = !!mortgaged[cid];
+            const row = document.createElement('div'); row.className = 'mort-row';
             const canAct = (playerIdx === turn) || isDebtMode;
             if (!isMort) {
-                const gain = mortgageValue(cid);
-                row.innerHTML = `<span><b>${cell.n}</b><br><small>Ipoteca: +${gain}€</small></span>
+                row.innerHTML = `<span><b>${cell.n}</b><br><small>Ipoteca: +${mortgageValue(cid)}€</small></span>
                     <button class="mort-btn" ${canAct ? '' : 'disabled'} onclick="mortgageProperty(${playerIdx}, ${cid})">IPOTECA</button>`;
             } else {
                 const cost = redeemValue(cid);
@@ -636,49 +697,39 @@ function openMortgage(playerIdx) {
         const canMortgageMore = props.some(cid => !mortgaged[cid]);
         if (p.m >= 0) {
             const payBtn = document.createElement('button');
-            payBtn.style.background = "#27ae60"; payBtn.style.width = "100%";
-            payBtn.innerText = "SALDA DEBITO SUBITO";
-            payBtn.onclick = resolvePendingDebt;
-            footer.appendChild(payBtn);
+            payBtn.style.background = "#27ae60"; payBtn.style.width = "100%"; payBtn.innerText = "SALDA DEBITO SUBITO";
+            payBtn.onclick = resolvePendingDebt; footer.appendChild(payBtn);
+        } else if (!canMortgageMore && p.jailCard) {
+            const sellBtn = document.createElement('button');
+            sellBtn.style.background = "#d4ac0d"; sellBtn.style.color = "#111"; sellBtn.style.width = "100%";
+            sellBtn.innerText = "OFFRI CARTA ESCI GRATIS (" + JAIL_CARD_PRICE + "€)";
+            sellBtn.onclick = () => { closePopupById('mortgage-popup'); offerJailCardToPlayers(playerIdx, pendingDebt.creditorIdx); };
+            footer.appendChild(sellBtn);
         } else if (!canMortgageMore) {
             const bankBtn = document.createElement('button');
-            bankBtn.style.background = "#ce1141"; bankBtn.style.width = "100%";
-            bankBtn.innerText = "DICHIARA BANCAROTTA";
-            bankBtn.onclick = () => declareBankruptcy(playerIdx, pendingDebt.creditorIdx);
-            footer.appendChild(bankBtn);
-        } else {
-            const info = document.createElement('div');
-            info.style.fontSize = "12px"; info.style.color = "#c0392b";
-            info.innerText = "Ipoteca una o più proprietà fino a portare il saldo >= 0€.";
-            footer.appendChild(info);
+            bankBtn.style.background = "#ce1141"; bankBtn.style.width = "100%"; bankBtn.innerText = "DICHIARA BANCAROTTA";
+            bankBtn.onclick = () => declareBankruptcy(playerIdx, pendingDebt.creditorIdx); footer.appendChild(bankBtn);
         }
     } else {
         const closeBtn = document.createElement('button');
-        closeBtn.style.background = "#333"; closeBtn.style.width = "100%";
-        closeBtn.innerText = "CHIUDI";
-        closeBtn.onclick = () => closePopupById('mortgage-popup');
-        footer.appendChild(closeBtn);
+        closeBtn.style.background = "#333"; closeBtn.style.width = "100%"; closeBtn.innerText = "CHIUDI";
+        closeBtn.onclick = () => closePopupById('mortgage-popup'); footer.appendChild(closeBtn);
     }
-
     openPopupById('mortgage-popup');
 }
 
 function mortgageProperty(playerIdx, cid) {
     if (owned[cid] !== playerIdx || mortgaged[cid]) return;
-    players[playerIdx].m += mortgageValue(cid);
-    mortgaged[cid] = true;
-    renderCellStyle(cid); updateMoneyUI(); saveGameState();
-    openMortgage(playerIdx);
+    players[playerIdx].m += mortgageValue(cid); mortgaged[cid] = true;
+    renderCellStyle(cid); updateMoneyUI(); saveGameState(); openMortgage(playerIdx);
 }
 
 function redeemProperty(playerIdx, cid) {
     if (playerIdx !== turn || owned[cid] !== playerIdx || !mortgaged[cid]) return;
     const cost = redeemValue(cid);
     if (!canVoluntarilyPay(playerIdx, cost)) return;
-    players[playerIdx].m -= cost;
-    delete mortgaged[cid];
-    renderCellStyle(cid); updateMoneyUI(); saveGameState();
-    openMortgage(playerIdx);
+    players[playerIdx].m -= cost; delete mortgaged[cid];
+    renderCellStyle(cid); updateMoneyUI(); saveGameState(); openMortgage(playerIdx);
 }
 
 function movePlayer(steps) {
@@ -690,14 +741,15 @@ function movePlayer(steps) {
 }
 
 function openCardAnimation(deckType) {
-    const pool = CARDS[deckType];
-    const card = pool[Math.floor(Math.random() * pool.length)];
+    if (decks[deckType].length === 0) decks[deckType] = createDecks()[deckType];
+    const card = decks[deckType].shift();
     pendingCard = { deckType, card };
+    updateDeckCountsUI();
 
     const deckEl = document.getElementById('deck-card');
     const backEl = document.getElementById('deck-back');
     deckEl.classList.remove('flipped');
-    backEl.className = 'deck-face deck-back ' + deckType;
+    backEl.className = 'deck-face deck-back ' + (deckType === 'impr' ? 'impr-bg' : 'prob-bg');
     backEl.innerText = deckType === 'impr' ? '❓ IMPREVISTO' : '🎁 PROBABILITÀ';
     document.getElementById('card-popup-title').innerText = deckType === 'impr' ? 'IMPREVISTO' : 'PROBABILITÀ';
     document.getElementById('card-effect-icon').innerText = card.icon;
@@ -705,10 +757,7 @@ function openCardAnimation(deckType) {
     document.getElementById('card-ok-btn').disabled = true;
 
     openPopupById('card-popup');
-    setTimeout(() => {
-        deckEl.classList.add('flipped');
-        document.getElementById('card-ok-btn').disabled = false;
-    }, 260);
+    setTimeout(() => { deckEl.classList.add('flipped'); document.getElementById('card-ok-btn').disabled = false; }, 260);
 }
 
 function applyAndCloseCard() {
@@ -719,22 +768,20 @@ function applyAndCloseCard() {
     const p = players[turn];
 
     if (card.type === 'jail_card') {
-        p.getOutOfJailCard = true;
-        syncPlayerCardsUI(); saveGameState();
-        nextTurn();
-    } else if (card.type === 'go_jail') {
-        p.p = 10; p.inJail = true; p.jailTurns = 0;
-        updatePos(); syncPlayerCardsUI(); saveGameState();
-        nextTurn();
-    } else if (card.type === 'go_start') {
-        p.p = 0; p.m += 200;
-        updatePos(); updateMoneyUI(); saveGameState();
-        nextTurn();
-    } else if (card.type === 'money') {
-        if (card.amount >= 0) {
-            p.m += card.amount; updateMoneyUI(); saveGameState(); nextTurn();
-        } else {
-            chargeAmountWithDebt(turn, Math.abs(card.amount), null, "Carta Evento", nextTurn);
+        if (p.jailCard) returnJailCardToBottom(p.jailCard);
+        p.jailCard = card;
+        syncPlayerCardsUI(); saveGameState(); nextTurn();
+    } else {
+        returnJailCardToBottom(card);
+        if (card.type === 'go_jail') {
+            p.p = 10; p.inJail = true; p.jailTurns = 0;
+            updatePos(); syncPlayerCardsUI(); saveGameState(); nextTurn();
+        } else if (card.type === 'go_start') {
+            p.p = 0; p.m += 200;
+            updatePos(); updateMoneyUI(); saveGameState(); nextTurn();
+        } else if (card.type === 'money') {
+            if (card.amount >= 0) { p.m += card.amount; updateMoneyUI(); saveGameState(); nextTurn(); }
+            else chargeAmountWithDebt(turn, Math.abs(card.amount), null, "Carta Evento", nextTurn);
         }
     }
 }
@@ -744,45 +791,28 @@ function checkLanding() {
     if (cid === 30) {
         players[turn].p = 10; players[turn].inJail = true; players[turn].jailTurns = 0;
         updatePos(); syncPlayerCardsUI(); saveGameState();
-        showPopupMessage("VAI IN PRIGIONE", players[turn].icon + " " + players[turn].n + " finisce in Prigione!", [
-            { label: "OK", onClick: nextTurn }
-        ]);
+        showPopupMessage("VAI IN PRIGIONE", players[turn].icon + " " + players[turn].n + " finisce in Prigione!", [{ label: "OK", onClick: nextTurn }]);
         return;
     }
-    if (cell.t === 'impr' || cell.t === 'prob') {
-        openCardAnimation(cell.t);
-        return;
-    }
-    if (cell.t === 'tax') {
-        chargeAmountWithDebt(turn, cell.p, null, "Tassa " + cell.n, nextTurn);
-        return;
-    }
+    if (cell.t === 'impr' || cell.t === 'prob') { openCardAnimation(cell.t); return; }
+    if (cell.t === 'tax') { chargeAmountWithDebt(turn, cell.p, null, "Tassa " + cell.n, nextTurn); return; }
     if (owned[cid] !== undefined && owned[cid] !== turn) {
-        if (mortgaged[cid]) {
-            showPopupMessage("IPOTECATA", cell.n + " è ipotecata: nessun affitto dovuto.", [{ label: "OK", onClick: nextTurn }]);
-            return;
-        }
-        const owner = owned[cid];
-        chargeAmountWithDebt(turn, cell.r, owner, "Affitto " + cell.n, nextTurn);
-        return;
+        if (mortgaged[cid]) { showPopupMessage("IPOTECATA", cell.n + " è ipotecata: nessun affitto dovuto.", [{ label: "OK", onClick: nextTurn }]); return; }
+        chargeAmountWithDebt(turn, cell.r, owned[cid], "Affitto " + cell.n, nextTurn); return;
     }
     if (cell.p && owned[cid] === undefined) {
         const maxBuy = maxSpendable(turn);
         document.getElementById('buy-confirm-btn').disabled = maxBuy < cell.p;
-        document.getElementById('buy-text').innerText =
-            "Compri " + cell.n + " per " + cell.p + "€?\n(Max spendibile mantenendo 1€: " + maxBuy + "€)";
-        openPopupById('buy-popup');
-        return;
+        document.getElementById('buy-text').innerText = "Compri " + cell.n + " per " + cell.p + "€?\n(Max spendibile mantenendo 1€: " + maxBuy + "€)";
+        openPopupById('buy-popup'); return;
     }
-    saveGameState();
-    nextTurn();
+    saveGameState(); nextTurn();
 }
 
 function openTrade(targetIdx) {
     if (players[turn].bankrupt || players[targetIdx].bankrupt || targetIdx === turn) return;
     tradeTarget = targetIdx;
-    let select = document.getElementById('trade-prop-select');
-    select.innerHTML = "";
+    let select = document.getElementById('trade-prop-select'); select.innerHTML = "";
     let hasProp = false;
     for (let cid in owned) {
         if (owned[cid] === targetIdx && !mortgaged[cid]) {
@@ -790,10 +820,7 @@ function openTrade(targetIdx) {
             select.appendChild(opt); hasProp = true;
         }
     }
-    if (!hasProp) {
-        showPopupMessage("TRADE", players[targetIdx].n + " non ha proprietà scambiabili.");
-        return;
-    }
+    if (!hasProp) { showPopupMessage("TRADE", players[targetIdx].n + " non ha proprietà scambiabili."); return; }
     const maxOffer = maxSpendable(turn);
     const amountInput = document.getElementById('trade-amount');
     amountInput.max = maxOffer; amountInput.value = Math.min(100, Math.max(1, maxOffer));
@@ -805,10 +832,7 @@ function sendTradeOffer() {
     let cid = document.getElementById('trade-prop-select').value;
     let price = parseInt(document.getElementById('trade-amount').value) || 0;
     const maxOffer = maxSpendable(turn);
-    if (price <= 0 || price > maxOffer) {
-        showPopupMessage("OFFERTA NON VALIDA", "Devi lasciare almeno 1€ di riserva (max " + maxOffer + "€).");
-        return;
-    }
+    if (price <= 0 || price > maxOffer) { showPopupMessage("OFFERTA NON VALIDA", "Max spendibile: " + maxOffer + "€."); return; }
     closePopupById('trade-popup');
     showPopupMessage("CONFERMA TRADE", players[tradeTarget].n + ": accetti " + price + "€ da " + players[turn].n + " per " + boardData[cid].n + "?", [
         { label: "ACCETTA", color: "#27ae60", onClick: () => {
@@ -827,18 +851,14 @@ function confirmBuy() {
 }
 
 function startAuctionFromRefusal() {
-    aucCellIdx = players[turn].p;
-    const cellPrice = boardData[aucCellIdx].p || 60;
+    aucCellIdx = players[turn].p; const cellPrice = boardData[aucCellIdx].p || 60;
     aucMinBid = Math.max(10, Math.round(cellPrice * 0.25));
     closePopupById('buy-popup');
     document.getElementById('auc-item-name').innerText = "Proprietà: " + boardData[aucCellIdx].n + " (Base minima: " + aucMinBid + "€)";
-    const container = document.getElementById('auc-bid-container');
-    container.innerHTML = "";
+    const container = document.getElementById('auc-bid-container'); container.innerHTML = "";
     players.forEach((p, i) => {
-        const cap = maxSpendable(i);
-        const disabled = p.bankrupt || cap < aucMinBid;
-        const box = document.createElement('div');
-        box.className = 'auc-player-box' + (disabled ? ' disabled-box' : '');
+        const cap = maxSpendable(i); const disabled = p.bankrupt || cap < aucMinBid;
+        const box = document.createElement('div'); box.className = 'auc-player-box' + (disabled ? ' disabled-box' : '');
         box.id = 'auc-box-' + i; box.style.borderColor = p.c;
         box.innerHTML = `<div class="auc-icon">${p.icon}</div><div class="auc-name" style="color:${p.c}">${p.n}</div>
             <div class="auc-budget">Budget: ${p.m}€ (Max: ${cap}€)</div>
@@ -846,15 +866,12 @@ function startAuctionFromRefusal() {
             <button type="button" class="auc-bump-btn" ${disabled ? 'disabled' : ''} onclick="quickBumpAuction(${i})">+10€</button>`;
         container.appendChild(box);
     });
-    evaluateAuctionState();
-    openPopupById('auction-popup');
+    evaluateAuctionState(); openPopupById('auction-popup');
 }
 
 function quickBumpAuction(playerIdx) {
-    const cap = maxSpendable(playerIdx);
-    const input = document.getElementById('auc-input-' + playerIdx);
-    const currentMax = getCurrentMaxBid();
-    const currentVal = parseInt(input.value) || 0;
+    const cap = maxSpendable(playerIdx); const input = document.getElementById('auc-input-' + playerIdx);
+    const currentMax = getCurrentMaxBid(); const currentVal = parseInt(input.value) || 0;
     const nextBid = currentMax === 0 ? aucMinBid : Math.max(currentVal, currentMax) + 10;
     if (nextBid > cap) { showPopupMessage("BUDGET", players[playerIdx].n + " non può superare " + cap + "€."); return; }
     input.value = nextBid; evaluateAuctionState();
@@ -864,8 +881,7 @@ function getCurrentMaxBid() {
     let maxBid = 0;
     players.forEach((p, i) => {
         if (p.bankrupt) return;
-        const cap = maxSpendable(i);
-        const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
+        const cap = maxSpendable(i); const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
         if (val >= aucMinBid && val <= cap && val > maxBid) maxBid = val;
     });
     return maxBid;
@@ -874,32 +890,25 @@ function getCurrentMaxBid() {
 function evaluateAuctionState() {
     let maxBid = 0, validBids = [];
     players.forEach((p, i) => {
-        const box = document.getElementById('auc-box-' + i);
-        box.classList.remove('leader', 'tied');
+        const box = document.getElementById('auc-box-' + i); box.classList.remove('leader', 'tied');
         if (p.bankrupt) return;
-        const cap = maxSpendable(i);
-        const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
+        const cap = maxSpendable(i); const val = parseInt(document.getElementById('auc-input-' + i).value) || 0;
         if (val >= aucMinBid && val <= cap) { validBids.push({ idx: i, val }); if (val > maxBid) maxBid = val; }
     });
     const tiedPlayers = validBids.filter(b => b.val === maxBid).map(b => b.idx);
-    const status = document.getElementById('auc-current-price');
-    const tieBox = document.getElementById('auc-tiebreak-box');
+    const status = document.getElementById('auc-current-price'); const tieBox = document.getElementById('auc-tiebreak-box');
     if (tiedPlayers.length === 0) { status.innerText = "Offerta minima: " + aucMinBid + "€ (riserva 1€)"; tieBox.style.display = 'none'; return; }
     if (tiedPlayers.length === 1) {
-        const w = tiedPlayers[0];
-        document.getElementById('auc-box-' + w).classList.add('leader');
-        status.innerText = "In testa: " + players[w].icon + " " + players[w].n + " (" + maxBid + "€)";
-        tieBox.style.display = 'none';
+        const w = tiedPlayers[0]; document.getElementById('auc-box-' + w).classList.add('leader');
+        status.innerText = "In testa: " + players[w].icon + " " + players[w].n + " (" + maxBid + "€)"; tieBox.style.display = 'none';
     } else {
         tiedPlayers.forEach(idx => document.getElementById('auc-box-' + idx).classList.add('tied'));
-        status.innerText = "PAREGGIO a " + maxBid + "€";
-        tieBox.style.display = 'block';
+        status.innerText = "PAREGGIO a " + maxBid + "€"; tieBox.style.display = 'block';
         document.getElementById('auc-tie-msg').innerText = "Spareggio rapido (usa +10€ oppure assegna a:";
         const tieButtons = document.getElementById('auc-tie-buttons'); tieButtons.innerHTML = "";
         tiedPlayers.forEach(idx => {
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tie-btn';
-            btn.innerText = "Assegna a " + players[idx].n;
-            btn.onclick = () => awardAuctionTo(idx, maxBid);
+            btn.innerText = "Assegna a " + players[idx].n; btn.onclick = () => awardAuctionTo(idx, maxBid);
             tieButtons.appendChild(btn);
         });
     }
